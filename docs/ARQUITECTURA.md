@@ -67,6 +67,6 @@ Las contraseñas se derivan mediante scrypt. Las sesiones guardan el resumen de 
 
 Las fotografías se decodifican y vuelven a codificarse como WebP sin metadatos ni nombre original. El directorio de imágenes no se publica de manera estática. La entrega de correo se procesa después de confirmar la transacción; una falla SMTP no revierte un reporte guardado.
 
-Los respaldos copian una instantánea consistente y sus fotos, incluidas las concentraciones y sus avisos. La restauración exige una base vacía, excluye sesiones y conserva los roles de las cuentas recuperadas. El formato 2 añade estas tablas y la restauración mantiene compatibilidad con respaldos de formato 1 sin ellas. Los pendientes de despliegue se mantienen en README.
+Los respaldos copian una instantánea consistente y sus fotos, incluidas las concentraciones y sus avisos. La restauración exige una base vacía, excluye sesiones y conserva los roles de las cuentas recuperadas. El formato 3 admite fotos locales y de Cloudinary; se mantiene lectura de formatos 1 y 2. El almacenamiento de fotos conserva la autorización del servidor y la guía de publicación está en `docs/DESPLIEGUE.md`.
 
 La cobertura es la unión de las unidades territoriales IECM 06-050 y 06-051. El GeoJSON en shared/geografia/ se incorpora a React y a Node.js, sin consultas externas durante el registro. La API determina la colonia a partir del punto y rechaza los puntos fuera de ambas unidades. El mapa base es OpenStreetMap; la delimitación procede del IECM. El criterio y su actualización están en [DELIMITACION.md](DELIMITACION.md).

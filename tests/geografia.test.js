@@ -1,6 +1,13 @@
 import prueba from 'node:test';
 import verificar from 'node:assert/strict';
-import {ZONA_COBERTURA, puntoDentroZona, obtenerUnidadTerritorial} from '../shared/domain.js';
+import {ZONA_COBERTURA, puntoDentroZona, obtenerUnidadTerritorial, obtenerDatosUbicacion} from '../shared/domain.js';
+
+prueba('determina colonia, alcaldía y código postal desde la ubicación en ambas unidades', () => {
+  verificar.deepEqual(obtenerDatosUbicacion(19.4, -99.1), {colonia: 'Granjas México I', alcaldia: 'Iztacalco', codigo_postal: '08400'});
+  verificar.deepEqual(obtenerDatosUbicacion(19.401, -99.084), {colonia: 'Granjas México II', alcaldia: 'Iztacalco', codigo_postal: '08400'});
+  verificar.equal(obtenerDatosUbicacion(0, 0), null);
+  verificar.equal(obtenerDatosUbicacion(NaN, -99.1), null);
+});
 
 prueba('la cobertura distingue las dos unidades del IECM y sus extensiones al norte y al este', () => {
   verificar.deepEqual(ZONA_COBERTURA.features.map(unidad => unidad.properties.clave), ['06-050', '06-051']);

@@ -53,4 +53,8 @@ En [Google My Maps](https://mymaps.google.com/), crea un mapa, añade una capa y
 
 ## Verificación
 
+La ubicación del reporte se elige en el mapa; el formulario no ofrece captura manual de latitud o longitud. `shared/geografia/datos-postales.json` asocia las unidades actuales con Iztacalco y el código postal 08400 de Granjas México. React y el servidor usan `obtenerDatosUbicacion`; colonia, alcaldía y código postal se completan al elegir el punto. La API determina estos valores aunque el cliente omita o manipule el código postal. No se consultan servicios externos para completar el formulario ni se modifican reportes anteriores.
+
+La referencia postal se verificó el 27 de noviembre de 2026 en el [inventario de SEDEMA para Iztacalco](https://proyectos.sedema.cdmx.gob.mx/datos/areas-verdes-alcaldia/Iztacalco), que identifica Granjas México y la Ciudad Deportiva con código postal 08400; véase también [la ficha de Ciudad Deportiva](https://proyectos.sedema.cdmx.gob.mx/datos/areas-verdes-detalle/5918). Las unidades I y II son la división territorial utilizada por la aplicación y comparten este código.
+
 Las pruebas cubren puntos interiores de I y II, extensiones al norte y al este omitidas por el rectángulo anterior, puntos exteriores antes permitidos, bordes, división compartida, geometrías con huecos y múltiples polígonos, y coordenadas inválidas. El flujo de API comprueba el rechazo de una ubicación exterior y el guardado de reportes en ambas unidades, con colonia determinada por el servidor. Se ejecuta en bases temporales separadas de la operación.

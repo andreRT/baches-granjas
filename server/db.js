@@ -36,7 +36,9 @@ async function abrirBaseDatos() {
       user: process.env.MYSQL_USUARIO,
       password: process.env.MYSQL_CONTRASENA,
       database: process.env.MYSQL_BASE_DATOS,
-      connectionLimit: 5,
+      connectionLimit: Number(process.env.MYSQL_LIMITE_CONEXIONES || 5),
+      ssl:process.env.MYSQL_SSL === 'true' ? {rejectUnauthorized:true,minVersion:'TLSv1.2',
+        ...(process.env.MYSQL_SSL_CA ? {ca:process.env.MYSQL_SSL_CA.replace(/\\n/g,'\n')} : {})} : undefined,
       charset: 'utf8mb4'
     });
     const esquema = await leerArchivo(rutas.join(RAIZ, "database/mysql.sql"), "utf8");

@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: baches-granjas
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/salud
+    autoDeployTrigger: "off"
+    envVars:
+      - key: CONFIAR_PROXY
+        value: "1"
+      - key: MOTOR_BASE_DATOS
+        value: mysql
+      - key: MYSQL_LOCAL
+        value: "false"
+      - key: MYSQL_SERVIDOR
+        sync: false
+      - key: MYSQL_PUERTO
+        value: "3306"
+      - key: MYSQL_BASE_DATOS
+        sync: false
+      - key: MYSQL_USUARIO
+        sync: false
+      - key: MYSQL_CONTRASENA
+        sync: false
+      - key: MYSQL_SSL
+        value: "true"
+      - key: MYSQL_LIMITE_CONEXIONES
+        value: "2"
+      - key: ALMACENAMIENTO_FOTOGRAFIAS
+        value: cloudinary
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_CARPETA
+        value: baches-granjas

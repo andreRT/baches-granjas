@@ -1,10 +1,11 @@
 import { useCallback as usarFuncionMemorizada, useEffect as usarEfecto, useRef as usarReferencia, useState as usarEstado } from 'react';
 import { ArrowLeft as FlechaIzquierda, ArrowRight as FlechaDerecha, Bell as Campana, Check as MarcaVerificacion, CheckCheck as DobleVerificacion, CheckCircle2 as CirculoVerificado, ChevronRight as IndicadorDerecho, Clock3 as Reloj, ClipboardList as Portapapeles, FileText as DocumentoTexto, LayoutDashboard as IconoPanel, LoaderCircle as IndicadorCarga, LogOut as IconoSalir, Map as IconoMapa, MapPin as MarcadorUbicacion, Menu as IconoMenu, Plus as IconoAgregar, RefreshCw as IconoActualizar, Search as IconoBuscar, TrafficCone as ConoVial, Upload as IconoSubir, Wrench as LlaveHerramienta, X as IconoCerrar } from 'lucide-react';
 import { consultarApi, formatearFecha, formatearFechaHora } from './api.js';
-import { NOMBRES_ROLES, ESTADOS, LISTA_ESTADOS, puntoDentroZona, obtenerUnidadTerritorial } from '../shared/domain.js';
+import { NOMBRES_ROLES, ESTADOS, LISTA_ESTADOS, obtenerDatosUbicacion } from '../shared/domain.js';
 import MapaReportes from './MapView.jsx';
 import PaginaMapa from './PaginaMapa.jsx';
 import Concentraciones from './Concentraciones.jsx';
+import FormularioValidado from './FormularioValidado.jsx';
 import './AccesoPublico.css';
 import './Acceso.css';
 const claseEstado = estado => ["pending", "progress", "resolved", "closed"][LISTA_ESTADOS.indexOf(estado)] || "pending";
@@ -171,7 +172,7 @@ function Aplicacion() {
         {error && <div className="error-banner" role="alert">{error}<button onClick={cargarDatos}>Reintentar</button></div>}
         {pagina === 'inicio' && <><Concentraciones estado={concentraciones} alVerZona={verZona} limite={3} /><PanelInicio usuario={usuario} panelPublico={panelPublico} reportes={reportes} puntos={puntos} grupos={concentraciones?.grupos} abrirReporte={abrirReporte} navegar={navegar} /></>}
         {pagina === 'reportes' && usuario && <ListaReportes reportes={reportes} abrirReporte={abrirReporte} cargando={cargando} />}
-        {pagina === 'mapa' && <PaginaMapa puntos={puntos} abrirReporte={abrirReporte} concentraciones={concentraciones} alVerZona={verZona} foco={focoZona} publico={!usuario} />}
+        {pagina === 'mapa' && <PaginaMapa puntos={puntos} abrirReporte={abrirReporte} foco={focoZona} />}
         {pagina === 'nuevo' && usuario?.rol === 'ciudadano' && <FormularioReporte usuario={usuario} alCancelar={() => navegar('inicio')} alCrear={async resultado => {await notificarCambio(`Reporte ${resultado.folio} registrado correctamente.`); navegar('reportes'); establecerIdSeleccionado(resultado.id);}} />}
         {pagina === 'notificaciones' && usuario && <ListaNotificaciones notificaciones={notificaciones} abrirReporte={establecerIdSeleccionado} verZona={verZona} alMarcarLeida={async id => {
           try {await consultarApi(`/notificaciones/${id}/leer`, {method: 'POST'}); await cargarDatos();} catch (error) {mostrarAviso(error.message);}
@@ -209,13 +210,13 @@ function InicioSesion({alIniciarSesion, alVolver}) {
   return <main className="access-page"><section className="access-form" aria-labelledby="titulo-acceso">
     <button type="button" className="back-public-dashboard" onClick={alVolver}>Volver al inicio</button>
     <h1 id="titulo-acceso">{registrando ? 'Registro ciudadano' : 'Iniciar sesión'}</h1>
-    <form onSubmit={enviarFormulario}>
+    <FormularioValidado onSubmit={enviarFormulario}>
       {registrando && <Campo etiqueta="Nombre completo"><input autoComplete="name" required minLength={2} maxLength={100} value={formulario.nombre} onChange={evento => establecerFormulario({...formulario, nombre: evento.target.value})} /></Campo>}
       <Campo etiqueta="Correo electrónico"><input type="email" autoComplete="email" required value={formulario.correo} onChange={evento => establecerFormulario({...formulario, correo: evento.target.value})} /></Campo>
       <Campo etiqueta="Contraseña"><input type="password" autoComplete={registrando ? 'new-password' : 'current-password'} required minLength={registrando ? 10 : 1} maxLength={128} value={formulario.contrasena} onChange={evento => establecerFormulario({...formulario, contrasena: evento.target.value})} /></Campo>
       {error && <p className="form-error" role="alert">{error}</p>}
       <button disabled={procesando} className="button primary full">{procesando ? <IndicadorCarga className="spin" size={17} aria-label="Procesando" /> : registrando ? 'Registrarse' : 'Iniciar sesión'}</button>
-    </form>
+    </FormularioValidado>
     <button type="button" className="auth-switch" disabled={procesando} onClick={() => {establecerRegistrando(!registrando); establecerError('');}}>{registrando ? 'Iniciar sesión' : 'Registrarse'}</button>
   </section></main>;
 }
@@ -229,8 +230,8 @@ function PanelInicio({usuario, panelPublico, reportes, puntos, grupos, abrirRepo
   ];
   return <>
     <section className="metrics">{indicadores.map(({titulo, cantidad, icono: Icono, clase}) => <article className="metric" key={titulo}><div><span>{titulo}</span><div className={`metric-icon ${clase}`}><Icono size={19} /></div></div><strong>{cantidad === null ? '—' : cantidad.toString().padStart(2, '0')}</strong></article>)}</section>
-    <section className="panel overview-map simple-overview"><div className="panel-heading"><h2>{publico ? 'Mapa de calor' : 'Mapa de incidencias'}</h2><button className="text-button" onClick={() => navegar('mapa')}>Explorar mapa</button></div>
-      <MapaReportes mostrarCalor={publico} puntos={puntos} grupos={grupos} alAbrirReporte={abrirReporte} />
+    <section className="panel overview-map simple-overview"><div className="panel-heading"><h2>Mapa de calor</h2><button className="text-button" onClick={() => navegar('mapa')}>Explorar mapa</button></div>
+      <MapaReportes mostrarCalor puntos={puntos} alAbrirReporte={abrirReporte} />
       <div className="map-bottom"><div className="legend"><span><i className="dot pending" />Pendiente</span><span><i className="dot progress" />En proceso</span><span><i className="dot resolved" />Resuelto</span></div><span>{puntos.length} activos</span></div>
     </section>
     <section className="panel recent-panel"><div className="panel-heading"><h2>{usuario?.rol === 'ciudadano' ? 'Tus reportes recientes' : 'Reportes recientes'}</h2><button className="text-button" onClick={() => navegar(publico ? 'mapa' : 'reportes')}>{publico ? 'Ver en mapa' : 'Ver todos'}</button></div><TablaReportes publica={publico} reportes={publico ? panelPublico?.recientes || [] : reportes.slice(0,4)} abrirReporte={abrirReporte} /></section>
@@ -277,7 +278,7 @@ function SelectorFotografia({
     establecerVistaPrevia(direccionUrl);
     return () => URL.revokeObjectURL(direccionUrl);
   }, [archivo]);
-  return <label className={`photo-input ${archivo ? 'has-photo' : ''}`}><input type="file" accept="image/jpeg,image/png,image/webp" required onChange={evento => alCambiar(evento.target.files?.[0] || null)} />{vistaPrevia ? <img src={vistaPrevia} alt="Vista previa del archivo seleccionado" /> : <IconoSubir size={27} strokeWidth={1.5} />}<span><b>{archivo ? archivo.name : etiqueta}</b><small>{archivo ? "Pulsa para cambiar la fotografía" : "Selecciona un archivo JPG, PNG o WebP · Hasta 5 MB"}</small></span></label>;
+  return <label className={`photo-input ${archivo ? 'has-photo' : ''}`}><input type="file" aria-label={etiqueta} accept="image/jpeg,image/png,image/webp" required onChange={evento => alCambiar(evento.target.files?.[0] || null)} />{vistaPrevia ? <img src={vistaPrevia} alt="Vista previa del archivo seleccionado" /> : <IconoSubir size={27} strokeWidth={1.5} />}<span><b>{archivo ? archivo.name : etiqueta}</b><small>{archivo ? "Pulsa para cambiar la fotografía" : "Selecciona un archivo JPG, PNG o WebP · Hasta 5 MB"}</small></span></label>;
 }
 function FormularioReporte({
   usuario: usuario,
@@ -291,17 +292,14 @@ function FormularioReporte({
     entre_calles: "",
     numero_exterior: "",
     referencias: "",
-    codigo_postal: "08400",
     correo_contacto: usuario.correo,
-    telefono: "",
-    latitud: "",
-    longitud: ""
+    telefono: ""
   });
   const [archivo, establecerArchivo] = usarEstado(null),
     [error, establecerError] = usarEstado(""),
     [procesando, establecerProcesando] = usarEstado(false);
-  const seleccionado = campos.latitud !== "" && campos.longitud !== "" ? [Number(campos.latitud), Number(campos.longitud)] : null;
-  const unidadSeleccionada = seleccionado ? obtenerUnidadTerritorial(...seleccionado) : null;
+  const [seleccionado, establecerSeleccionado] = usarEstado(null);
+  const ubicacion = seleccionado ? obtenerDatosUbicacion(...seleccionado) : null;
   const entrada = (nombre, propiedades = {}) => <input {...propiedades} name={nombre} required value={campos[nombre]} onChange={evento => establecerCampos(actual => ({
     ...actual,
     [nombre]: evento.target.value
@@ -309,7 +307,7 @@ function FormularioReporte({
   async function enviarFormulario(evento) {
     evento.preventDefault();
     establecerError("");
-    if (!seleccionado || !puntoDentroZona(...seleccionado)) {
+    if (!ubicacion) {
       establecerError("Señala una ubicación dentro de Granjas México I o II.");
       return;
     }
@@ -321,6 +319,8 @@ function FormularioReporte({
     try {
       const cuerpo = new FormData();
       for (const [nombre, valor] of Object.entries(campos)) cuerpo.append(nombre, valor);
+      cuerpo.append('latitud', String(seleccionado[0]));
+      cuerpo.append('longitud', String(seleccionado[1]));
       cuerpo.append("fotografia", archivo);
       const resultado = await consultarApi("/reportes", {
         method: 'POST',
@@ -333,17 +333,13 @@ function FormularioReporte({
       establecerProcesando(false);
     }
   }
-  return <form className="report-form" onSubmit={enviarFormulario}><section className="panel form-panel"><div className="form-section-title"><div><h2>Incidencia</h2></div></div><div className="form-grid"><Campo etiqueta="Tipo de incidencia"><select value={campos.tipo} onChange={evento => establecerCampos({
+  return <FormularioValidado className="report-form" onSubmit={enviarFormulario}><section className="panel form-panel"><div className="form-section-title"><div><h2>Incidencia</h2></div></div><div className="form-grid"><Campo etiqueta="Tipo de incidencia"><select value={campos.tipo} onChange={evento => establecerCampos({
             ...campos,
             tipo: evento.target.value
           })}><option>Bache</option><option>Socavón</option></select></Campo><Campo etiqueta="Descripción" anchoCompleto><textarea required minLength={10} maxLength={2000} rows={3} placeholder="Describe lo que observas y cómo afecta el paso…" value={campos.descripcion} onChange={evento => establecerCampos({
             ...campos,
             descripcion: evento.target.value
-          })} /></Campo><div className="wide"><SelectorFotografia archivo={archivo} alCambiar={establecerArchivo} /></div></div></section><section className="panel form-panel"><div className="form-section-title"><div><h2>Ubicación</h2></div></div><MapaReportes seleccionado={seleccionado} alSeleccionar={([latitud, longitud]) => establecerCampos(actual => ({
-        ...actual,
-        latitud: String(latitud),
-        longitud: String(longitud)
-      }))} />{seleccionado && !unidadSeleccionada && <p className="form-error" role="status">La ubicación está fuera de Granjas México I y II.</p>}<div className="form-grid"><Campo etiqueta="Calle">{entrada("calle", {
+          })} /></Campo><div className="wide"><SelectorFotografia archivo={archivo} alCambiar={establecerArchivo} /></div></div></section><section className="panel form-panel"><div className="form-section-title"><div><h2>Ubicación</h2></div></div><MapaReportes seleccionado={seleccionado} alSeleccionar={establecerSeleccionado} />{seleccionado && !ubicacion && <p className="form-error" role="status">La ubicación está fuera de Granjas México I y II.</p>}<div className="form-grid"><Campo etiqueta="Calle">{entrada("calle", {
             placeholder: 'Ej. Añil',
             minLength: 2,
             maxLength: 160
@@ -354,19 +350,7 @@ function FormularioReporte({
           })}</Campo><Campo etiqueta="Número exterior cercano">{entrada("numero_exterior", {
             placeholder: 'Número o S/N',
             maxLength: 30
-          })}</Campo><Campo etiqueta="Código postal">{entrada("codigo_postal", {
-            pattern: '[0-9]{5}',
-            inputMode: 'numeric',
-            maxLength: 5
-          })}</Campo><Campo etiqueta="Colonia"><input value={unidadSeleccionada?.nombre || "Selecciona una ubicación"} readOnly /></Campo><Campo etiqueta="Alcaldía"><input value="Iztacalco" readOnly /></Campo><Campo etiqueta="Latitud">{entrada("latitud", {
-            type: 'number',
-            step: 'any',
-            placeholder: '19.397500'
-          })}</Campo><Campo etiqueta="Longitud">{entrada("longitud", {
-            type: 'number',
-            step: 'any',
-            placeholder: '-99.100000'
-          })}</Campo><Campo etiqueta="Referencias del lugar" anchoCompleto>{entrada("referencias", {
+          })}</Campo><Campo etiqueta="Código postal"><input value={ubicacion?.codigo_postal || ''} placeholder="Selecciona una ubicación" readOnly /></Campo><Campo etiqueta="Colonia"><input value={ubicacion?.colonia || ''} placeholder="Selecciona una ubicación" readOnly /></Campo><Campo etiqueta="Alcaldía"><input value={ubicacion?.alcaldia || ''} placeholder="Selecciona una ubicación" readOnly /></Campo><Campo etiqueta="Referencias del lugar" anchoCompleto>{entrada("referencias", {
             placeholder: 'Un comercio, cruce o punto de referencia cercano',
             minLength: 3,
             maxLength: 500
@@ -379,7 +363,7 @@ function FormularioReporte({
             placeholder: '10 dígitos',
             minLength: 10,
             maxLength: 25
-          })}</Campo></div></section>{error && <p className="form-error" role="alert">{error}</p>}<div className="form-actions"><button type="button" className="button secondary" disabled={procesando} onClick={alCancelar}><FlechaIzquierda size={16} />Cancelar</button><button className="button primary" disabled={procesando}>{procesando ? <IndicadorCarga size={17} className="spin" /> : <IconoAgregar size={17} />}Registrar reporte</button></div></form>;
+          })}</Campo></div></section>{error && <p className="form-error" role="alert">{error}</p>}<div className="form-actions"><button type="button" className="button secondary" disabled={procesando} onClick={alCancelar}><FlechaIzquierda size={16} />Cancelar</button><button className="button primary" disabled={procesando}>{procesando ? <IndicadorCarga size={17} className="spin" /> : <IconoAgregar size={17} />}Registrar reporte</button></div></FormularioValidado>;
 }
 function ListaNotificaciones({
   notificaciones: notificaciones,
@@ -387,7 +371,10 @@ function ListaNotificaciones({
   verZona,
   abrirReporte: abrirReporte
 }) {
-  return <section className="panel notifications-list"><div className="panel-heading"><div><h2>Actividad reciente</h2><p>{notificaciones.filter(notificacion => !notificacion.fecha_lectura).length} avisos sin leer</p></div></div>{!notificaciones.length && <div className="empty-state"><Campana size={30} /><h3>Sin notificaciones.</h3></div>}{notificaciones.map(notificacion => <article className={`notice ${notificacion.fecha_lectura ? 'read' : ''}`} key={notificacion.id}><div className="notice-icon"><Campana size={18} /></div><div><p>{notificacion.mensaje}</p><small>{formatearFechaHora(notificacion.fecha_creacion)}</small><button className="text-button" onClick={() => {
+  const [filtro, establecerFiltro] = usarEstado('todas');
+  const visibles = notificaciones.filter(aviso => filtro === 'todas' || (filtro === 'zonas' ? aviso.concentracion_vigente : !aviso.id_concentracion));
+  const zonasActivas = notificaciones.filter(aviso => aviso.concentracion_vigente).length;
+  return <section className="panel notifications-list"><div className="panel-heading"><div><h2>Actividad reciente</h2><p>{notificaciones.filter(notificacion => !notificacion.fecha_lectura).length} avisos sin leer</p></div>{notificaciones.some(aviso => aviso.id_concentracion) && <select aria-label="Filtrar notificaciones" value={filtro} onChange={evento => establecerFiltro(evento.target.value)}><option value="todas">Todas</option><option value="zonas">Zonas activas ({zonasActivas})</option><option value="reportes">Reportes</option></select>}</div>{!visibles.length && <div className="empty-state"><Campana size={30} /><h3>Sin notificaciones.</h3></div>}{visibles.map(notificacion => <article className={`notice ${notificacion.fecha_lectura ? 'read' : ''}`} key={notificacion.id}><div className="notice-icon"><Campana size={18} /></div><div><p>{notificacion.mensaje}</p><small>{formatearFechaHora(notificacion.fecha_creacion)}{notificacion.id_concentracion && ` · ${notificacion.concentracion_vigente ? 'Zona activa' : 'Historial de zona'}`}</small><button className="text-button" onClick={() => {
           if (notificacion.id_concentracion) verZona(notificacion); else abrirReporte(notificacion.id_reporte);
           if (!notificacion.fecha_lectura) void alMarcarLeida(notificacion.id);
         }}>{notificacion.id_concentracion ? 'Ver zona' : 'Ver reporte'}<FlechaDerecha size={13} /></button></div>{!notificacion.fecha_lectura && <button className="icon-button" aria-label="Marcar aviso como leído" onClick={() => alMarcarLeida(notificacion.id)}><MarcaVerificacion size={18} /></button>}</article>)}</section>;
@@ -474,5 +461,5 @@ function DetalleReporte({
   }
   return <div className="modal-backdrop" onMouseDown={evento => {
     if (evento.target === evento.currentTarget && !procesando) alCerrar();
-  }}><section className="detail-dialog" ref={dialogo} role="dialog" aria-modal="true" aria-labelledby="detail-title"><header className="detail-heading"><div><span className="eyebrow">DETALLE DEL REPORTE</span><h2 id="detail-title">{reporte?.folio || "Consultando reporte…"}</h2></div><button className="icon-button" ref={botonCerrar} disabled={procesando} aria-label="Cerrar detalle" onClick={alCerrar}><IconoCerrar size={21} /></button></header><div className="detail-content">{error && <p className="form-error" role="alert">{error}</p>}{!reporte && !error && <div className="empty-state"><IndicadorCarga className="spin" /></div>}{reporte && <><div className="detail-status"><EtiquetaEstado estado={reporte.estado} /><span>{reporte.tipo} · {formatearFecha(reporte.fecha_creacion)}</span></div><h3>{reporte.calle}</h3><p className="detail-description">{reporte.descripcion}</p><dl className="detail-grid"><div><dt>Entre calles</dt><dd>{reporte.entre_calles}</dd></div><div><dt>Número cercano</dt><dd>{reporte.numero_exterior}</dd></div><div><dt>Colonia / alcaldía</dt><dd>{reporte.colonia}, {reporte.alcaldia}</dd></div><div><dt>Código postal</dt><dd>{reporte.codigo_postal}</dd></div><div className="wide"><dt>Referencias</dt><dd>{reporte.referencias}</dd></div><div><dt>Ubicación</dt><dd>{Number(reporte.latitud).toFixed(6)}, {Number(reporte.longitud).toFixed(6)}</dd></div><div><dt>Supervisor</dt><dd>{reporte.nombre_ingeniero || "Por asignar"}</dd></div>{reporte.correo_contacto && <div><dt>Correo de contacto</dt><dd>{reporte.correo_contacto}</dd></div>}{reporte.telefono && <div><dt>Teléfono</dt><dd>{reporte.telefono}</dd></div>}</dl><h3>Evidencia</h3><div className="evidence-grid">{reporte.fotografias.map(elemento => <figure key={elemento.id}><a href={`/api/fotografias/${elemento.id}`} target="_blank" rel="noreferrer"><img src={`/api/fotografias/${elemento.id}`} alt={elemento.categoria === "incidencia" ? "Evidencia adjunta de la incidencia" : "Evidencia adjunta de resolución"} /></a><figcaption>{elemento.categoria === "incidencia" ? "Registro de la incidencia" : "Resolución del reporte"}</figcaption></figure>)}</div><h3>Historial de seguimiento</h3><ol className="timeline">{reporte.historial.map(evento => <li key={evento.id}><span className={`timeline-point ${claseEstado(evento.estado_nuevo)}`} /><b>{evento.estado_nuevo}</b><small>{formatearFechaHora(evento.fecha_creacion)} · {evento.nombre_responsable}</small><p>{evento.observaciones}</p></li>)}</ol>{siguiente && <form className="transition-form" onSubmit={cambiarEstado}><h3>{siguiente === ESTADOS.EN_PROCESO ? "Asignar atención" : siguiente === ESTADOS.RESUELTO ? "Registrar resolución" : "Confirmar cierre"}</h3>{siguiente === ESTADOS.EN_PROCESO && <Campo etiqueta="Ingeniero supervisor"><select required value={ingeniero} onChange={evento => establecerIngeniero(evento.target.value)}><option value="">Seleccionar supervisor</option>{ingenieros.map(ingenieroDisponible => <option value={ingenieroDisponible.id} key={ingenieroDisponible.id}>{ingenieroDisponible.nombre}</option>)}</select></Campo>}{siguiente === ESTADOS.RESUELTO && <SelectorFotografia archivo={fotografia} alCambiar={establecerFotografia} etiqueta="Fotografía de la resolución" />}<Campo etiqueta="Observaciones"><textarea rows={2} maxLength={1000} value={observaciones} onChange={evento => establecerObservaciones(evento.target.value)} placeholder="Agrega una nota para el seguimiento" /></Campo><button className="button primary full" disabled={procesando}>{procesando ? <IndicadorCarga className="spin" size={17} /> : <CirculoVerificado size={17} />}{siguiente === ESTADOS.EN_PROCESO ? "Asignar supervisor" : siguiente === ESTADOS.RESUELTO ? "Marcar como resuelto" : "Finalizar reporte"}</button></form>}</>}</div></section></div>;
+  }}><section className="detail-dialog" ref={dialogo} role="dialog" aria-modal="true" aria-labelledby="detail-title"><header className="detail-heading"><div><span className="eyebrow">DETALLE DEL REPORTE</span><h2 id="detail-title">{reporte?.folio || "Consultando reporte…"}</h2></div><button className="icon-button" ref={botonCerrar} disabled={procesando} aria-label="Cerrar detalle" onClick={alCerrar}><IconoCerrar size={21} /></button></header><div className="detail-content">{error && <p className="form-error" role="alert">{error}</p>}{!reporte && !error && <div className="empty-state"><IndicadorCarga className="spin" /></div>}{reporte && <><div className="detail-status"><EtiquetaEstado estado={reporte.estado} /><span>{reporte.tipo} · {formatearFecha(reporte.fecha_creacion)}</span></div><h3>{reporte.calle}</h3><p className="detail-description">{reporte.descripcion}</p><dl className="detail-grid"><div><dt>Entre calles</dt><dd>{reporte.entre_calles}</dd></div><div><dt>Número cercano</dt><dd>{reporte.numero_exterior}</dd></div><div><dt>Colonia / alcaldía</dt><dd>{reporte.colonia}, {reporte.alcaldia}</dd></div><div><dt>Código postal</dt><dd>{reporte.codigo_postal}</dd></div><div className="wide"><dt>Referencias</dt><dd>{reporte.referencias}</dd></div><div><dt>Ubicación</dt><dd>{Number(reporte.latitud).toFixed(6)}, {Number(reporte.longitud).toFixed(6)}</dd></div><div><dt>Supervisor</dt><dd>{reporte.nombre_ingeniero || "Por asignar"}</dd></div>{reporte.correo_contacto && <div><dt>Correo de contacto</dt><dd>{reporte.correo_contacto}</dd></div>}{reporte.telefono && <div><dt>Teléfono</dt><dd>{reporte.telefono}</dd></div>}</dl><h3>Evidencia</h3><div className="evidence-grid">{reporte.fotografias.map(elemento => <figure key={elemento.id}><a href={`/api/fotografias/${elemento.id}`} target="_blank" rel="noreferrer"><img src={`/api/fotografias/${elemento.id}`} alt={elemento.categoria === "incidencia" ? "Evidencia adjunta de la incidencia" : "Evidencia adjunta de resolución"} /></a><figcaption>{elemento.categoria === "incidencia" ? "Registro de la incidencia" : "Resolución del reporte"}</figcaption></figure>)}</div><h3>Historial de seguimiento</h3><ol className="timeline">{reporte.historial.map(evento => <li key={evento.id}><span className={`timeline-point ${claseEstado(evento.estado_nuevo)}`} /><b>{evento.estado_nuevo}</b><small>{formatearFechaHora(evento.fecha_creacion)} · {evento.nombre_responsable}</small><p>{evento.observaciones}</p></li>)}</ol>{siguiente && <FormularioValidado className="transition-form" onSubmit={cambiarEstado}><h3>{siguiente === ESTADOS.EN_PROCESO ? "Asignar atención" : siguiente === ESTADOS.RESUELTO ? "Registrar resolución" : "Confirmar cierre"}</h3>{siguiente === ESTADOS.EN_PROCESO && <Campo etiqueta="Ingeniero supervisor"><select required value={ingeniero} onChange={evento => establecerIngeniero(evento.target.value)}><option value="">Seleccionar supervisor</option>{ingenieros.map(ingenieroDisponible => <option value={ingenieroDisponible.id} key={ingenieroDisponible.id}>{ingenieroDisponible.nombre}</option>)}</select></Campo>}{siguiente === ESTADOS.RESUELTO && <SelectorFotografia archivo={fotografia} alCambiar={establecerFotografia} etiqueta="Fotografía de la resolución" />}<Campo etiqueta="Observaciones"><textarea rows={2} maxLength={1000} value={observaciones} onChange={evento => establecerObservaciones(evento.target.value)} placeholder="Agrega una nota para el seguimiento" /></Campo><button className="button primary full" disabled={procesando}>{procesando ? <IndicadorCarga className="spin" size={17} /> : <CirculoVerificado size={17} />}{siguiente === ESTADOS.EN_PROCESO ? "Asignar supervisor" : siguiente === ESTADOS.RESUELTO ? "Marcar como resuelto" : "Finalizar reporte"}</button></FormularioValidado>}</>}</div></section></div>;
 }

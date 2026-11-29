@@ -4,7 +4,7 @@ import { mkdtemp as crearDirectorioTemporal, rm as eliminarRuta, readFile as lee
 import sistemaOperativo from 'node:os';
 import rutas from 'node:path';
 import { randomUUID as generarIdentificador } from 'node:crypto';
-import procesadorImagenes from 'sharp';
+import procesadorImagenes from '../server/imagenes.js';
 const directorioTemporal = await crearDirectorioTemporal(rutas.join(sistemaOperativo.tmpdir(), "granjas-tests-"));
 process.env.MOTOR_BASE_DATOS = process.env.MOTOR_BASE_DATOS_PRUEBAS || "sqlite";
 process.env.RUTA_SQLITE = rutas.join(directorioTemporal, "test.sqlite");
@@ -269,11 +269,14 @@ prueba(`flujo completo, integridad y permisos (${process.env.MOTOR_BASE_DATOS})`
     const resultado = await enviarSolicitud("/reportes", {
       metodo: "POST",
       galletaSesion: ciudadano.galletaSesion,
-      contenido: crearFormularioReporte()
+      contenido: crearFormularioReporte({codigo_postal: '08010', colonia: 'Colonia manipulada', alcaldia: 'Otra alcaldía'})
     });
     verificar.equal(resultado.estado, 201);
     verificar.equal(resultado.datos.estado, ESTADOS.PENDIENTE);
-    verificar.equal((await baseDatos.obtener('SELECT colonia FROM reportes WHERE id = ?', [resultado.datos.id])).colonia, 'Granjas México I');
+    const ubicacionGuardada = await baseDatos.obtener('SELECT colonia,alcaldia,codigo_postal FROM reportes WHERE id = ?', [resultado.datos.id]);
+    verificar.equal(ubicacionGuardada.colonia, 'Granjas México I');
+    verificar.equal(ubicacionGuardada.alcaldia, 'Iztacalco');
+    verificar.equal(ubicacionGuardada.codigo_postal, '08400');
     verificar.match(resultado.datos.folio, /^GM-\d{4}-/);
     reporteCreado = resultado.datos;
   });
@@ -489,13 +492,17 @@ prueba(`flujo completo, integridad y permisos (${process.env.MOTOR_BASE_DATOS})`
     const sesion = await enviarSolicitud('/autenticacion/ingresar', {
       metodo: 'POST', contenido: {correo: 'otra@example.com', contrasena}
     });
+    const formulario = crearFormularioReporte({latitud: 19.401, longitud: -99.084, colonia: 'Valor manipulado'});
+    formulario.delete('codigo_postal');
     const resultado = await enviarSolicitud('/reportes', {
       metodo: 'POST', galletaSesion: sesion.galletaSesion,
-      contenido: crearFormularioReporte({latitud: 19.401, longitud: -99.084, colonia: 'Valor manipulado'})
+      contenido: formulario
     });
     verificar.equal(resultado.estado, 201);
-    const guardado = await baseDatos.obtener('SELECT colonia FROM reportes WHERE id = ?', [resultado.datos.id]);
+    const guardado = await baseDatos.obtener('SELECT colonia,alcaldia,codigo_postal FROM reportes WHERE id = ?', [resultado.datos.id]);
     verificar.equal(guardado.colonia, 'Granjas México II');
+    verificar.equal(guardado.alcaldia, 'Iztacalco');
+    verificar.equal(guardado.codigo_postal, '08400');
   });
   let sesionConcentraciones, zonaConcentracion;
   const totalAlertas = async () => (await baseDatos.obtener('SELECT COUNT(*) AS total FROM notificaciones_concentracion')).total;

@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=24.13.0" },
+  "engines": {
+    "node": ">=24.13.0"
+  },
   "scripts": {
     "dev": "node --env-file-if-exists=.env scripts/run.js dev",
     "dev:api": "node scripts/dev-api.js",
@@ -14,6 +16,11 @@
     "test:mysql": "node --env-file-if-exists=.env scripts/test-mysql.js",
     "test:python": "node --env-file-if-exists=.env scripts/test-python.js",
     "python:preparar": "node scripts/preparar-python.js",
+    "datos:prueba": "node --env-file-if-exists=.env scripts/datos-prueba-cluster.js generar",
+    "datos:regenerar": "node --env-file-if-exists=.env scripts/datos-prueba-cluster.js regenerar",
+    "datos:actualizar": "node --env-file-if-exists=.env scripts/datos-prueba-cluster.js actualizar",
+    "fotos:migrar": "node --env-file-if-exists=.env scripts/migrar-fotografias.js",
+    "datos:limpiar": "node --env-file-if-exists=.env scripts/datos-prueba-cluster.js eliminar",
     "db:setup": "node --env-file-if-exists=.env server/setup.js",
     "db:local:init": "node scripts/init-local-mysql.js",
     "db:create-user": "node --env-file-if-exists=.env scripts/create-user.js",
@@ -26,19 +33,21 @@
     "restore": "node --env-file-if-exists=.env scripts/restore.js"
   },
   "dependencies": {
+    "cloudinary": "^2.11.0",
     "express": "^5.1.0",
     "leaflet": "^1.9.4",
     "leaflet.heat": "^0.2.0",
     "lucide-react": "^0.468.0",
     "multer": "^2.0.2",
     "mysql2": "^3.15.0",
-    "nodemailer": "^7.0.10",
+    "nodemailer": "^10.6.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "sharp": "^0.34.4"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.0",
+    "sharp-local": "npm:sharp@0.34.5",
     "vite": "^7.2.2"
   }
 }

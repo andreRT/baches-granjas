@@ -7,9 +7,9 @@ import {crearServicioConcentraciones} from './concentraciones.js';
 import {consultarPanelPublico, publicarConcentraciones} from './publico.js';
 import { configuracion, RAIZ } from './config.js';
 import { resumirContrasena, verificarContrasena, resumirToken, ErrorHttp, exigirTexto, validarCorreo, validarContrasena, limitarSolicitudes } from './security.js';
-import { guardarFotografia, descartarFotografia } from './photos.js';
+import { guardarFotografia, descartarFotografia, leerFotografia } from './photos.js';
 import { crearNotificacion } from './notifications.js';
-import { ZONA_COBERTURA, ESTADOS, LISTA_ESTADOS, puedeConsultarReporte, puntoDentroZona, obtenerUnidadTerritorial, transicionPermitida } from '../shared/domain.js';
+import { ZONA_COBERTURA, ESTADOS, LISTA_ESTADOS, puedeConsultarReporte, puntoDentroZona, obtenerDatosUbicacion, transicionPermitida } from '../shared/domain.js';
 const usuarioPublico = usuario => ({
   id: usuario.id,
   nombre: usuario.nombre,
@@ -31,6 +31,7 @@ function crearAplicacion(baseDatos, {concentraciones = crearServicioConcentracio
   const aplicacion = servidorExpress();
   aplicacion.locals.concentraciones = concentraciones;
   aplicacion.disable("x-powered-by");
+  if (configuracion.confiarProxy) aplicacion.set('trust proxy',configuracion.confiarProxy);
   aplicacion.use((solicitud, respuesta, siguiente) => {
     respuesta.set({
       'X-Content-Type-Options': "nosniff",
@@ -53,10 +54,11 @@ function crearAplicacion(baseDatos, {concentraciones = crearServicioConcentracio
   });
   aplicacion.use("/api", limitarSolicitudes(400, 60000));
   const limiteAutenticacion = limitarSolicitudes(30, 15 * 60000);
-  aplicacion.get("/api/salud", (solicitud, respuesta) => respuesta.json({
-    correcto: true,
-    base_datos: configuracion.motor
-  }));
+  aplicacion.get('/api/salud', async (solicitud,respuesta) => {
+    try {await baseDatos.obtener('SELECT 1 AS disponible');}
+    catch {throw new ErrorHttp(503,'La base de datos no está disponible.');}
+    respuesta.json({correcto:true,base_datos:configuracion.motor});
+  });
   aplicacion.get("/api/configuracion", (solicitud, respuesta) => respuesta.json({ zona: ZONA_COBERTURA }));
   async function analizarSeleccion(solicitud) {
     const radioMetros = Number(solicitud.query.eps || 150), minimoPuntos = Number(solicitud.query.minimo_puntos || 3);
@@ -181,7 +183,7 @@ function crearAplicacion(baseDatos, {concentraciones = crearServicioConcentracio
     const folio = `GM-${anio}-${generarBytesAleatorios(6).toString("hex").toUpperCase()}`;
     try {
       await baseDatos.transaccion(async transaccion => {
-        await transaccion.ejecutar(`INSERT INTO reportes (id,folio,id_ciudadano,tipo,descripcion,calle,entre_calles,colonia,alcaldia,codigo_postal,numero_exterior,referencias,correo_contacto,telefono,latitud,longitud,estado,fecha_creacion,fecha_actualizacion) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [id, folio, solicitud.usuario.id, datos.tipo, datos.descripcion, datos.calle, datos.entre_calles, datos.colonia, "Iztacalco", datos.codigo_postal, datos.numero_exterior, datos.referencias, datos.correo_contacto, datos.telefono, datos.latitud, datos.longitud, ESTADOS.PENDIENTE, fecha, fecha]);
+        await transaccion.ejecutar(`INSERT INTO reportes (id,folio,id_ciudadano,tipo,descripcion,calle,entre_calles,colonia,alcaldia,codigo_postal,numero_exterior,referencias,correo_contacto,telefono,latitud,longitud,estado,fecha_creacion,fecha_actualizacion) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [id, folio, solicitud.usuario.id, datos.tipo, datos.descripcion, datos.calle, datos.entre_calles, datos.colonia, datos.alcaldia, datos.codigo_postal, datos.numero_exterior, datos.referencias, datos.correo_contacto, datos.telefono, datos.latitud, datos.longitud, ESTADOS.PENDIENTE, fecha, fecha]);
         await transaccion.ejecutar("INSERT INTO fotografias (id,id_reporte,categoria,nombre_archivo,id_autor,fecha_creacion) VALUES (?,?,?,?,?,?)", [generarIdentificador(), id, "incidencia", nombreArchivo, solicitud.usuario.id, fecha]);
         await agregarHistorial(transaccion, id, null, ESTADOS.PENDIENTE, solicitud.usuario.id, "Reporte registrado por la ciudadanía.", fecha);
         const reporte = {
@@ -225,7 +227,7 @@ function crearAplicacion(baseDatos, {concentraciones = crearServicioConcentracio
     if (!fotografia) throw new ErrorHttp(404, "No se encontró la fotografía.");
     await obtenerReporteAutorizado(baseDatos, solicitud.usuario, fotografia.id_reporte);
     respuesta.set("Content-Type", "image/webp");
-    respuesta.sendFile(rutas.join(configuracion.carpetaFotografias, fotografia.nombre_archivo));
+    respuesta.send(await leerFotografia(fotografia.nombre_archivo));
   });
   aplicacion.post("/api/reportes/:id/estado", cargaArchivos.single("fotografia"), async (solicitud, respuesta) => {
     const siguiente = solicitud.body.estado;
@@ -262,7 +264,14 @@ function crearAplicacion(baseDatos, {concentraciones = crearServicioConcentracio
       estado: siguiente
     });
   });
-  aplicacion.get("/api/notificaciones", async (solicitud, respuesta) => respuesta.json(await baseDatos.consultar(`SELECT n.*, nc.id_concentracion, c.nombre_zona, c.latitud, c.longitud, c.radio_visual_metros, c.activa AS concentracion_activa FROM notificaciones n LEFT JOIN notificaciones_concentracion nc ON nc.id_notificacion = n.id LEFT JOIN concentraciones c ON c.id = nc.id_concentracion WHERE n.id_usuario = ? ORDER BY n.fecha_creacion DESC,n.id LIMIT 100`, [solicitud.usuario.id])));
+  aplicacion.get("/api/notificaciones", async (solicitud, respuesta) => {
+    const consulta = `SELECT n.*, nc.id_concentracion, c.nombre_zona, c.latitud, c.longitud, c.radio_visual_metros, c.cantidad AS cantidad_reportes, c.activa AS concentracion_activa, CASE WHEN c.activa = 1 AND nc.umbral = c.cantidad_ultimo_aviso THEN 1 ELSE 0 END AS concentracion_vigente FROM notificaciones n LEFT JOIN notificaciones_concentracion nc ON nc.id_notificacion = n.id LEFT JOIN concentraciones c ON c.id = nc.id_concentracion WHERE n.id_usuario = ?`;
+    const recientes = await baseDatos.consultar(`${consulta} ORDER BY n.fecha_creacion DESC,n.id LIMIT 100`, [solicitud.usuario.id]);
+    const activas = await baseDatos.consultar(`${consulta} AND c.activa = 1 AND nc.umbral = c.cantidad_ultimo_aviso`, [solicitud.usuario.id]);
+    const avisos = [...new Map([...recientes, ...activas].map(aviso => [aviso.id, aviso])).values()];
+    avisos.sort((primero, segundo) => segundo.fecha_creacion.localeCompare(primero.fecha_creacion) || segundo.id.localeCompare(primero.id));
+    respuesta.json(avisos);
+  });
   aplicacion.post("/api/notificaciones/:id/leer", async (solicitud, respuesta) => {
     await baseDatos.ejecutar("UPDATE notificaciones SET fecha_lectura = ? WHERE id = ? AND id_usuario = ?", [fechaActual(), solicitud.params.id, solicitud.usuario.id]);
     respuesta.status(204).end();
@@ -280,7 +289,7 @@ function crearAplicacion(baseDatos, {concentraciones = crearServicioConcentracio
     const estado = error instanceof gestorCargas.MulterError || error.type === "entity.parse.failed" || error.type === "entity.too.large" ? 400 : error.status || 500;
     if (estado >= 500 && !(error instanceof ErrorHttp)) console.error("Error de API:", error.code || error.name);
     respuesta.status(estado).json({
-      error: estado >= 500 && !(error instanceof ErrorHttp) ? "No se pudo completar la operación. Intenta de nuevo." : error instanceof gestorCargas.MulterError ? "Adjunta una sola fotografía de hasta 5 MB y revisa los campos del formulario." : error.type ? "El contenido de la solicitud no es válido." : error.message
+      error: error instanceof ErrorHttp ? error.message : error instanceof gestorCargas.MulterError ? "Adjunta una sola fotografía de hasta 5 MB y revisa los campos del formulario." : error.type ? "El contenido de la solicitud no es válido." : estado === 404 ? "No se encontró el recurso solicitado." : "No se pudo completar la operación. Intenta de nuevo."
     });
   });
   return aplicacion;
@@ -339,10 +348,8 @@ function validarReporte(cuerpo) {
   if (!["Bache", "Socavón"].includes(cuerpo.tipo)) throw new ErrorHttp(400, "Selecciona Bache o Socavón.");
   const latitud = Number(cuerpo.latitud),
     longitud = Number(cuerpo.longitud);
-  const unidad = obtenerUnidadTerritorial(latitud, longitud);
-  if (cuerpo.latitud === "" || cuerpo.longitud === "" || !unidad) throw new ErrorHttp(400, "Selecciona una ubicación dentro de Granjas México I o II.");
-  const codigoPostal = exigirTexto(cuerpo.codigo_postal, "Código postal", 5, 5);
-  if (!/^\d{5}$/.test(codigoPostal)) throw new ErrorHttp(400, "El código postal debe tener cinco dígitos.");
+  const ubicacion = obtenerDatosUbicacion(latitud, longitud);
+  if (cuerpo.latitud === "" || cuerpo.longitud === "" || !ubicacion) throw new ErrorHttp(400, "Selecciona una ubicación dentro de Granjas México I o II.");
   const telefono = exigirTexto(cuerpo.telefono, "Teléfono", 10, 25);
   if (!/^[+\d\s()-]+$/.test(telefono) || telefono.replace(/\D/g, "").length < 10 || telefono.replace(/\D/g, "").length > 15) throw new ErrorHttp(400, "Escribe un teléfono de entre 10 y 15 dígitos.");
   return {
@@ -350,10 +357,9 @@ function validarReporte(cuerpo) {
     descripcion: exigirTexto(cuerpo.descripcion, "Descripción", 10, 2000),
     calle: exigirTexto(cuerpo.calle, "Calle", 2, 160),
     entre_calles: exigirTexto(cuerpo.entre_calles, "Entre calles", 3, 200),
-    colonia: unidad.nombre,
+    ...ubicacion,
     numero_exterior: exigirTexto(cuerpo.numero_exterior, "Número exterior cercano", 1, 30),
     referencias: exigirTexto(cuerpo.referencias, "Referencias", 3, 500),
-    codigo_postal: codigoPostal,
     telefono: telefono,
     correo_contacto: validarCorreo(cuerpo.correo_contacto),
     latitud: latitud,

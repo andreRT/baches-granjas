@@ -8,6 +8,9 @@ async function consultarApi(rutas, opciones = {}) {
       } : {}),
       ...opciones.headers
     }
+  }).catch(error => {
+    if (error.name === 'AbortError') throw error;
+    throw new Error('No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.');
   });
   if (respuestaHttp.status === 204) return null;
   const datos = await respuestaHttp.json().catch(() => ({}));

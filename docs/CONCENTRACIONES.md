@@ -8,7 +8,8 @@ El usuario pidió que el programa identifique y muestre concentraciones de incid
 - DBSCAN usa distancia Haversine, vecindad de 150 metros y mínimo de 3 reportes, incluido el punto que se evalúa.
 - Un grupo puede extenderse más de 150 metros mediante una cadena de núcleos densos. El radio no es un límite del tamaño completo del grupo.
 - Los reportes que no cumplen el criterio siguen visibles como puntos individuales. Los resueltos se muestran hasta el cierre, pero no suman a la concentración ni a la capa de calor por atender.
-- El círculo rojizo de una concentración es una referencia visual: cubre sus integrantes con un margen de 30 metros y se dibuja con un radio mínimo de 120 metros para distinguirlo en la vista general. No representa un perímetro de daño comprobado ni modifica la cobertura de registro.
+- Para los avisos, un grupo cuyo radio visual excede 250 metros se divide en vecindarios locales de 150 metros con al menos tres integrantes. Se elige primero el vecindario con más reportes disponibles; cada reporte se asigna una sola vez. Los integrantes restantes se incorporan al área más cercana. Esto evita que una cadena extensa oculte concentraciones locales bajo un único aviso. Se conserva también la cantidad de grupos original de DBSCAN.
+- El radio visual de cada zona cubre sus integrantes con un margen de 30 metros y mínimo de 60 metros. Sirve para enfocar el mapa al abrir el aviso; no representa un perímetro de daño comprobado ni modifica la cobertura. El mapa de calor se calcula por reporte, sin dibujar círculos ni contadores de estas zonas.
 - Se cuentan reportes, sin afirmar que cada uno corresponda a un bache distinto. La densidad no determina por sí sola la gravedad.
 
 El criterio de núcleos, puntos de borde y ruido sigue la [descripción de DBSCAN de scikit-learn](https://scikit-learn.org/stable/modules/clustering.html#dbscan).
@@ -19,15 +20,17 @@ Al iniciar la API se ejecuta una revisión. Se solicita otra después de confirm
 
 Las zonas, sus integrantes y los umbrales de avisos se guardan en la base. La identidad se conserva por el mayor número de reportes compartidos. En una división, una sola parte conserva la identidad; en una unión, se conserva la de mayor coincidencia. Una zona que deja de cumplir el mínimo queda inactiva. Si vuelve a formarse una concentración después, puede recibir una identidad nueva.
 
-La pantalla actualiza puntos, zonas y notificaciones cada 15 segundos mientras está visible y al volver a la pestaña. Por tanto, existe un pequeño intervalo entre una escritura y su aparición en otras sesiones; la detección no requiere recargar ni pulsar Actualizar. Los filtros del mapa solicitan automáticamente el análisis de la selección. Sus resultados no cambian las alertas globales de alcaldía.
+La pantalla actualiza puntos, zonas y notificaciones cada 15 segundos mientras está visible y al volver a la pestaña. Por tanto, existe un pequeño intervalo entre una escritura y su aparición en otras sesiones; la detección no requiere recargar ni pulsar Actualizar. Los filtros del mapa solo modifican sus puntos y calor; no cambian las alertas globales de alcaldía. Inicio muestra el total de zonas y permite consultar todas en una lista con desplazamiento.
 
 ## Alertas
 
-Cada cuenta de alcaldía recibe una alerta persistente al detectarse una zona y cuando su cantidad alcanza al menos el doble de la cantidad de la última alerta. Por ejemplo: 3 reportes generan una alerta; 4 o 5 actualizan el mapa; 6 generan una nueva alerta. La restricción única por destinatario, concentración y umbral impide repeticiones al consultar, reiniciar o ejecutar dos instancias.
+Cada cuenta de alcaldía recibe una alerta persistente al detectarse una zona y cuando su cantidad aumenta desde el último aviso en al menos `max(3, techo(25 % de la cantidad anterior))`. Por ejemplo: avisa con 3, 6 y 9 reportes; después de 20 avisa desde 25. Los cambios menores actualizan el mensaje actual sin crear otra alerta ni restablecer su lectura. La restricción única por destinatario, concentración y umbral impide repeticiones al consultar, reiniciar o ejecutar dos instancias.
+
+El nombre usa las dos calles más frecuentes y la colonia. El mensaje indica cantidad total por atender, pendientes, reportes en proceso, antigüedad máxima y cuántos tienen 30 días o más. La antigüedad se revisa incluso si no entran reportes nuevos.
 
 Las nuevas cuentas de alcaldía reciben aviso de las zonas que continúan activas. Ciudadanía e ingeniería pueden ver las concentraciones en el mapa comunitario, pero no reciben estas alertas administrativas. Los avisos de seguimiento de sus reportes siguen funcionando.
 
-Las alertas aparecen en Notificaciones y abren la zona del mapa. Cuando la zona queda inactiva, el aviso conserva su historial y la interfaz lo indica. Se genera también el correo pendiente mediante la bandeja existente; su entrega requiere SMTP configurado y no se ha verificado con destinatarios externos.
+Las alertas aparecen en Notificaciones y abren la zona del mapa. La consulta incluye los 100 mensajes recientes y todos los avisos vigentes de zonas activas, aunque sean más antiguos. El filtro Zonas activas permite consultarlos juntos. Cuando la zona queda inactiva o hay un aviso posterior, el aviso conserva su historial y la interfaz lo indica. Estos avisos son exclusivamente internos: no se encolan correos.
 
 ## Motor de Python y diferencia con los capítulos
 
@@ -41,7 +44,7 @@ Se puede elegir explícitamente `MOTOR_DBSCAN=scikit-learn` e instalar `analysis
 
 El análisis admite hasta 2000 reportes por atender, se ejecuta fuera del proceso Node.js y tiene un límite de 15 segundos. Las consultas de vista comparten resultados y serializan ejecuciones de Python. Si falta Python, falla el cálculo o se supera el límite, el registro de reportes sigue funcionando; se conserva el último resultado y la interfaz advierte que puede estar desactualizado. No se publica un resultado vacío como si se hubiera comprobado que no existen concentraciones.
 
-Los respaldos de formato 2 incluyen las tres tablas nuevas. Se mantiene lectura de respaldos anteriores de formato 1, que no tenían concentraciones; después de restaurarlos, estas se reconstruyen al iniciar la aplicación.
+Los respaldos de formato 3 incluyen las tablas de concentraciones y admiten imágenes locales o de Cloudinary. Se mantiene lectura de formatos 1 y 2; las concentraciones ausentes en un respaldo de formato 1 se reconstruyen al iniciar la aplicación.
 
 ## Verificación
 

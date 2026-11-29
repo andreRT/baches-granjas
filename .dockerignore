@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+node_modules
+dist
+data
+backups
+tmp
+.python
+.venv
+.npm-cache
+.pip-cache
+**/__pycache__
+*.log

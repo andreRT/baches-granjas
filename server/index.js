@@ -2,6 +2,8 @@ import { abrirBaseDatos } from './db.js';
 import { crearAplicacion } from './app.js';
 import { configuracion } from './config.js';
 import { iniciarEnvioCorreos } from './notifications.js';
+import {verificarAlmacenamientoFotografias} from './photos.js';
+verificarAlmacenamientoFotografias();
 const baseDatos = await abrirBaseDatos();
 const detenerEnvioCorreos = iniciarEnvioCorreos(baseDatos);
 const aplicacion = crearAplicacion(baseDatos);

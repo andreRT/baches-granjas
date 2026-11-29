@@ -1,4 +1,5 @@
 import delimitacion from './geografia/granjas-mexico.json' with { type: 'json' };
+import datosPostales from './geografia/datos-postales.json' with { type: 'json' };
 
 const ESTADOS = Object.freeze({
   PENDIENTE: "Pendiente",
@@ -86,3 +87,10 @@ function obtenerUnidadTerritorial(latitud, longitud) {
   return ZONA_COBERTURA.features.find(unidad => puntoDentroZona(latitud, longitud, unidad))?.properties ?? null;
 }
 export { obtenerUnidadTerritorial };
+
+function obtenerDatosUbicacion(latitud, longitud) {
+  const unidad = obtenerUnidadTerritorial(latitud, longitud);
+  const datos = unidad && datosPostales[unidad.clave];
+  return datos ? {colonia: unidad.nombre, alcaldia: datos.alcaldia, codigo_postal: datos.codigo_postal} : null;
+}
+export { obtenerDatosUbicacion };

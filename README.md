@@ -105,24 +105,34 @@ En otros sistemas, instala Python 3.10 o superior y configura `PYTHON_EJECUTABLE
 | `npm run test:mysql` | Prueba el flujo en una base MySQL temporal de la instancia local iniciada |
 | `npm run test:python` | Pruebas del componente geográfico |
 | `npm run python:preparar` | Prepara la copia oficial de Python para Windows x64 dentro del proyecto |
+| `npm run datos:prueba` | Completa un lote de 200 reportes ficticios dispersos con distintas antigüedades |
+| `npm run datos:regenerar` | Sustituye únicamente el lote ficticio por la nueva distribución de 200 ubicaciones |
+| `npm run datos:actualizar` | Reparte las cinco fotos y los 20 ciudadanos entre los 200 ejemplos, conservando sus fechas y ubicación |
+| `npm run datos:limpiar` | Retira únicamente el lote de reportes ficticios y sus fotografías |
 | `npm run respaldar` | Respalda registros y fotografías; conserva tres copias |
 | `npm run restaurar -- ruta` | Recupera un respaldo en una base vacía |
+
+Con MySQL y la aplicación iniciados mediante `npm run dev`, ejecuta `npm run datos:prueba` en otra terminal. El lote contiene 200 coordenadas distintas sobre calles de Granjas México I y II, con nombres y cruces de OpenStreetMap. Sus antigüedades van de hoy a 45 días e incluyen 0, 15 y 30 días; usa folios `GM-año-sufijo` e historial. Se distribuye entre 20 ciudadanos con correos `@ejemplo.com`, diez reportes por ciudadano, y cinco fotos proporcionadas por el usuario, cuarenta reportes por foto. Los daños y contactos son simulados y las fotos se reutilizan para los ejemplos. La identidad interna permite retirar solo este lote, aunque los nombres y folios mostrados tengan formato normal. Para sustituir una distribución anterior, incluida la de 1000 registros, usa `npm run datos:regenerar`; conserva los demás datos. `datos:actualizar` cambia únicamente fotos, ciudadanos y correos del lote existente, sin regenerar fechas, ubicaciones ni avisos. Repetir `datos:prueba` no duplica ni sobrescribe un lote completo. `npm run datos:limpiar` retira estos datos conservando los demás reportes y cuentas. Los comandos solo funcionan con una base local fuera de producción. La fuente y licencia de la cartografía se documentan en `docs/CALOR.md`.
 
 Para servir directamente la compilación con `npm start`, configura `ORIGEN_APLICACION=http://127.0.0.1:3001`. En un despliegue con HTTPS, usa `NODE_ENV=production` y el origen HTTPS correspondiente para activar cookies Secure.
 
 La recarga de API compara cada segundo el contenido JavaScript y JSON de server/ y shared/. Los archivos internos de MySQL y los cambios de fecha de OneDrive no reinician la API. Al cambiar `.env` o el comando de arranque, detén y vuelve a iniciar el proyecto.
 
+## Publicación en un servidor
+
+El proyecto incluye `Dockerfile` y `render.yaml` para Render, conexión MySQL con TLS y almacenamiento privado de fotografías en Cloudinary. La guía de configuración, migración y límites de los planes gratuitos está en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). La publicación requiere completar las cuentas de los servicios y configurar sus credenciales privadas.
+
 ## Pendientes técnicos
 
-Prioridades acordadas el 24 de noviembre de 2026:
+Estado de la publicación:
 
-- La etapa actual se limita a reparar Python y comprobar el análisis automático en local.
+- Python y el análisis automático están verificados en local; el contenedor de despliegue incluye su propio intérprete Linux.
 - Las notificaciones serán internas dentro del sistema. No se configura ni se verifica envío por correo en esta etapa; SMTP permanece sin configurar.
 - Recuperación de contraseña y programación de respaldos diarios quedan pospuestas.
-- Para una etapa posterior se solicita almacenar las fotografías en un servicio de nube con plan gratuito. Falta elegir el servicio y conectar la aplicación; por ahora las fotografías siguen en almacenamiento local.
-- El despliegue HTTPS y las pruebas con usuarios siguen pendientes. La aplicación no se integra con SUAC ni con sistemas oficiales.
+- El almacenamiento privado de Cloudinary está implementado y probado. Falta completar la cuenta permanente y migrar las imágenes existentes; las copias locales se conservan.
+- La configuración para Render y MySQL externo está preparada. La publicación HTTPS y las pruebas sobre el servidor requieren completar las cuentas y sus credenciales. La aplicación no se integra con SUAC ni con sistemas oficiales.
 
-El mapa de calor representa densidad de reportes; DBSCAN identifica grupos por proximidad. Ninguno determina por sí mismo la gravedad de una incidencia.
+El mapa de calor combina cantidad de reportes cercanos y antigüedad; DBSCAN identifica grupos por proximidad. El criterio de intensidad se documenta en [CALOR.md](docs/CALOR.md). Ninguno determina por sí mismo la gravedad de una incidencia.
 
 El acceso público utiliza consultas específicas de solo lectura. Comparte folio, tipo, calle, colonia, ubicación, fecha y estado; los indicadores son totales agregados. Los contactos, fotografías, detalles privados, notificaciones y operaciones de gestión conservan sus permisos. Consulta [el flujo de acceso público](docs/ACCESO_PUBLICO.md).
 

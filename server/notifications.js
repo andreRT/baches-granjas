@@ -5,7 +5,7 @@ async function crearNotificacion(transaccion, idUsuario, reporte, mensaje, fecha
   if (!usuario) return;
   const id = generarIdentificador();
   await transaccion.ejecutar("INSERT INTO notificaciones (id,id_usuario,id_reporte,mensaje,fecha_creacion) VALUES (?,?,?,?,?)", [id, idUsuario, reporte.id, mensaje, fechaActual]);
-  await transaccion.ejecutar("INSERT INTO correos_pendientes (id,id_notificacion,destinatario,asunto,contenido,fecha_creacion) VALUES (?,?,?,?,?,?)", [generarIdentificador(), id, usuario.correo, opciones.asunto || `Actualización del reporte ${reporte.folio}`, mensaje, fechaActual]);
+  if (!opciones.soloInterna) await transaccion.ejecutar("INSERT INTO correos_pendientes (id,id_notificacion,destinatario,asunto,contenido,fecha_creacion) VALUES (?,?,?,?,?,?)", [generarIdentificador(), id, usuario.correo, opciones.asunto || `Actualización del reporte ${reporte.folio}`, mensaje, fechaActual]);
   return id;
 }
 export { crearNotificacion };

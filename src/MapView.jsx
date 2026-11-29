@@ -2,6 +2,7 @@ import { useEffect as usarEfecto, useRef as usarReferencia, useState as usarEsta
 import mapasLeaflet from 'leaflet';
 import './MapaReportes.css';
 import { ZONA_COBERTURA, CENTRO_MAPA, ESTADOS, puntoDentroZona } from '../shared/domain.js';
+import {calcularAntiguedadDias, prepararPuntosCalor, obtenerOpcionesCalor} from '../shared/calor.js';
 const colores = {
   [ESTADOS.PENDIENTE]: "#be8524",
   [ESTADOS.EN_PROCESO]: "#497dba",
@@ -13,7 +14,6 @@ function MapaReportes({
   alSeleccionar: alSeleccionar,
   alAbrirReporte: alAbrirReporte,
   mostrarCalor = false,
-  grupos = [],
   foco,
   ampliado = false
 }) {
@@ -21,21 +21,30 @@ function MapaReportes({
     mapa = usarReferencia(null),
     marcadores = usarReferencia(null),
     seleccion = usarReferencia(null),
-    capaCalor = usarReferencia(null);
+    capaCalor = usarReferencia(null),
+    capaBase = usarReferencia(null);
   const gestorSeleccion = usarReferencia(alSeleccionar),
     gestorReporte = usarReferencia(alAbrirReporte);
   gestorSeleccion.current = alSeleccionar;
   gestorReporte.current = alAbrirReporte;
   const [errorCartografia, establecerErrorCartografia] = usarEstado(false),
     [errorSeleccion, establecerErrorSeleccion] = usarEstado("");
+  const [fechaCalor, establecerFechaCalor] = usarEstado(Date.now());
+  usarEfecto(() => {
+    if (!mostrarCalor) return;
+    const actualizar = () => {if (document.visibilityState === 'visible') establecerFechaCalor(Date.now());};
+    const temporizador = setInterval(actualizar, 60000);
+    document.addEventListener('visibilitychange', actualizar);
+    actualizar();
+    return () => {clearInterval(temporizador); document.removeEventListener('visibilitychange', actualizar);};
+  }, [mostrarCalor]);
   usarEfecto(() => {
     const instancia = mapasLeaflet.map(elementoMapa.current, {
       zoomControl: false,
-      scrollWheelZoom: false
+      scrollWheelZoom: false,
+      preferCanvas: true
     }).setView(CENTRO_MAPA, 15);
     mapa.current = instancia;
-    instancia.createPane('concentraciones');
-    instancia.getPane('concentraciones').style.zIndex = '390';
     mapasLeaflet.control.zoom({
       position: "bottomright"
     }).addTo(instancia);
@@ -43,6 +52,7 @@ function MapaReportes({
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19
     }).addTo(instancia);
+    capaBase.current = teselas;
     teselas.on('tileerror', () => establecerErrorCartografia(true));
     const cobertura = mapasLeaflet.geoJSON(ZONA_COBERTURA, {
       attribution: 'Límites: <a href="https://scmgpc.iecm.mx/Cartografia_SCMGPC.php" target="_blank" rel="noreferrer">IECM</a>',
@@ -77,6 +87,8 @@ function MapaReportes({
   usarEfecto(() => {
     if (!mapa.current) return;
     marcadores.current.clearLayers();
+    capaBase.current?.setOpacity(mostrarCalor ? .78 : 1);
+    if (mostrarCalor) return;
     for (const punto of puntos) {
       const marcador = mapasLeaflet.circleMarker([punto.latitud, punto.longitud], {
         radius: 7,
@@ -86,29 +98,12 @@ function MapaReportes({
         fillOpacity: 1
       }).addTo(marcadores.current);
       const etiqueta = document.createElement("div");
-      etiqueta.textContent = `${punto.folio} · ${punto.tipo} · ${punto.calle}`;
+      const dias = Math.floor(calcularAntiguedadDias(punto.fecha_creacion));
+      etiqueta.textContent = `${punto.folio} · ${punto.tipo} · ${punto.calle} · ${dias === 0 ? 'Registrado hoy' : dias === 1 ? '1 día de antigüedad' : `${dias} días de antigüedad`}`;
       marcador.bindTooltip(etiqueta);
       marcador.on('click', () => gestorReporte.current?.(punto.id));
     }
-    for (const grupo of grupos) {
-      mapasLeaflet.circle([grupo.latitud, grupo.longitud], {
-        pane: 'concentraciones',
-        interactive: false,
-        radius: Math.max(120, grupo.radio_visual_metros),
-        color: '#b05b45',
-        weight: 2,
-        fillOpacity: .20
-      }).addTo(marcadores.current);
-      const etiqueta = document.createElement('span');
-      etiqueta.textContent = `${grupo.cantidad} reportes por atender${grupo.nombre_zona ? ' · ' + grupo.nombre_zona : ''}`;
-      const marcador = mapasLeaflet.marker([grupo.latitud, grupo.longitud], {
-        icon: mapasLeaflet.divIcon({className: 'concentration-count', html: `<span>${Number(grupo.cantidad)}</span>`, iconSize: [34,34]}),
-        title: etiqueta.textContent, alt: etiqueta.textContent
-      }).addTo(marcadores.current).bindTooltip(etiqueta);
-      marcador.getElement()?.setAttribute('aria-label', etiqueta.textContent);
-      marcador.on('click', () => mapa.current.fitBounds(mapasLeaflet.latLng(grupo.latitud, grupo.longitud).toBounds(grupo.radio_visual_metros * 2 + 100), {padding: [30,30], maxZoom: 17}));
-    }
-  }, [puntos, grupos]);
+  }, [puntos, mostrarCalor]);
   usarEfecto(() => {
     if (!mapa.current) return;
     if (!foco) {
@@ -131,39 +126,33 @@ function MapaReportes({
     }).addTo(seleccion.current);
   }, [seleccionado]);
   usarEfecto(() => {
-    let cancelado = false;
+    let cancelado = false, capaActual = null;
+    const instancia = mapa.current;
     if (capaCalor.current) {
       capaCalor.current.remove();
       capaCalor.current = null;
     }
-    const puntosPorAtender = puntos.filter(punto => [ESTADOS.PENDIENTE, ESTADOS.EN_PROCESO].includes(punto.estado));
-    if (mostrarCalor && puntosPorAtender.length) {
+    const puntosCalor = prepararPuntosCalor(puntos, fechaCalor);
+    const actualizarEscala = () => capaActual?.setOptions(obtenerOpcionesCalor(instancia.getZoom(), instancia.getCenter().lat));
+    if (mostrarCalor && puntosCalor.length && instancia) {
       window.L = mapasLeaflet;
       import("leaflet.heat").then(() => {
         if (cancelado || !mapa.current) return;
-        capaCalor.current = mapasLeaflet.heatLayer(puntosPorAtender.map(elemento => [elemento.latitud, elemento.longitud, .7]), {
-          radius: 35,
-          blur: 26,
-          minOpacity: .35,
-          gradient: {
-            .3: '#6cb49c',
-            .6: '#edbd64',
-            1: '#bc5948'
-          }
-        }).addTo(mapa.current);
+        capaActual = mapasLeaflet.heatLayer(puntosCalor, obtenerOpcionesCalor(instancia.getZoom(), instancia.getCenter().lat)).addTo(instancia);
+        capaCalor.current = capaActual;
+        instancia.on('zoomend', actualizarEscala);
       }).catch(() => establecerErrorSeleccion("No se pudo cargar la capa de calor. Los puntos siguen disponibles."));
     }
     return () => {
       cancelado = true;
-      if (capaCalor.current) {
-        capaCalor.current.remove();
-        capaCalor.current = null;
-      }
+      instancia?.off('zoomend', actualizarEscala);
+      capaActual?.remove();
+      if (capaCalor.current === capaActual) capaCalor.current = null;
     };
-  }, [mostrarCalor, puntos]);
+  }, [mostrarCalor, puntos, fechaCalor]);
   return <><div className={`map-shell ${ampliado ? 'large' : ''} ${alSeleccionar ? 'selectable' : ''}`}>
-    <div ref={elementoMapa} className="leaflet-map" aria-label={alSeleccionar ? "Mapa para seleccionar la ubicación. También puedes usar los campos de coordenadas." : "Mapa de reportes activos en Granjas México"} />
-    {(errorCartografia || errorSeleccion) && <div className="map-warning" role="status">{errorSeleccion || "No se pudo cargar parte del mapa. Revisa tu conexión; puedes capturar las coordenadas debajo."}</div>}
-  </div><div className="coverage-legend" aria-label="Zona de cobertura"><span><i className="coverage-swatch first" />Granjas México I</span><span><i className="coverage-swatch second" />Granjas México II</span></div></>;
+    <div ref={elementoMapa} className="leaflet-map" aria-label={alSeleccionar ? "Mapa para seleccionar la ubicación del reporte" : "Mapa de reportes activos en Granjas México"} />
+    {(errorCartografia || errorSeleccion) && <div className="map-warning" role="status">{errorSeleccion || "No se pudo cargar parte del mapa. Revisa tu conexión e intenta de nuevo."}</div>}
+  </div><div className="coverage-legend" aria-label="Zona de cobertura"><span><i className="coverage-swatch first" />Granjas México I</span><span><i className="coverage-swatch second" />Granjas México II</span></div>{mostrarCalor && <div className="heat-legend" aria-label="Calor por cantidad y antigüedad"><span>Cantidad y antigüedad</span><span>Menor</span><i aria-hidden="true" /><span>Mayor</span></div>}</>;
 }
 export { MapaReportes as default };
