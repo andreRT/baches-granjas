@@ -1,6 +1,8 @@
 # Publicación con almacenamiento de imágenes en la nube
 
-Configuración preparada el 29 de noviembre de 2026 para React, Node y el motor de DBSCAN de Python. El proveedor seleccionado para la base en la nube es TiDB Cloud Starter, en modo compatible con MySQL; TiDB es un motor distinto y utiliza el controlador `mysql2` que ya usa el proyecto. El desarrollo local conserva MySQL. React y la API se sirven desde la misma dirección HTTPS para mantener el inicio de sesión mediante cookies. La conexión TLS y la migración de datos están verificadas; las 23 pruebas del flujo pasaron sobre una base TiDB temporal independiente. La publicación en Render queda pendiente de las comprobaciones indicadas en esta guía.
+Aplicación publicada el 29 de noviembre de 2026 en **[https://baches-granjas.onrender.com/](https://baches-granjas.onrender.com/)**, con React, Node y el motor de DBSCAN de Python. El proveedor para la base en la nube es TiDB Cloud Starter, en modo compatible con MySQL; TiDB es un motor distinto y utiliza el controlador `mysql2` que ya usa el proyecto. El desarrollo local conserva su base MySQL independiente. React y la API se sirven desde la misma dirección HTTPS para mantener el inicio de sesión mediante cookies. La conexión TLS y la migración están verificadas; las 23 pruebas del flujo pasaron sobre una base TiDB temporal independiente. El servidor Linux ya compiló e inició correctamente.
+
+La migración conservó 23 cuentas, 202 reportes, 203 fotografías y 205 entradas de historial. Las cuentas conservan sus contraseñas; las sesiones anteriores no se trasladaron. Las comprobaciones de la publicación confirmaron el panel y el mapa de calor públicos, ocho zonas de concentración, la ejecución de DBSCAN en Python, las sesiones y la entrega privada de fotografías desde Cloudinary. Las dos sesiones temporales usadas para comprobar permisos se retiraron al terminar.
 
 ## Servicios
 
@@ -76,7 +78,7 @@ El despliegue no incluye `.env`, las bases locales, las fotografías del disco n
 - El mapa y los avisos se actualizan al registrar o atender incidencias.
 - Después de un reinicio del servicio siguen disponibles la base y las fotos.
 
-La preparación del contenedor requiere validar su compilación en Linux o en Render. Las pruebas locales no sustituyen la comprobación del esquema, la restauración y el flujo de la aplicación con las credenciales reales de TiDB y el dominio publicado. Las pruebas automatizadas que eliminan registros deben ejecutarse en una base desechable separada.
+La compilación y el inicio del contenedor se comprobaron en Render. En futuras publicaciones, repetir las comprobaciones que correspondan al cambio: las pruebas locales no sustituyen la validación de la conexión real y del dominio HTTPS. Las pruebas automatizadas que eliminan registros deben ejecutarse en una base desechable separada. El servidor envía `Referrer-Policy: strict-origin-when-cross-origin` para permitir que OpenStreetMap identifique el origen al servir el mapa sin compartir las rutas privadas; consultar su [política de teselas](https://operations.osmfoundation.org/policies/tiles/).
 
 ## Desarrollo en esta computadora
 

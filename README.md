@@ -120,17 +120,17 @@ La recarga de API compara cada segundo el contenido JavaScript y JSON de server/
 
 ## Publicación en un servidor
 
-El proyecto incluye `Dockerfile` y `render.yaml` para publicar la aplicación en Render, utilizar TiDB Cloud Starter en modo compatible con MySQL y guardar fotografías privadas en Cloudinary. TiDB es un motor distinto de MySQL; utiliza el mismo controlador `mysql2`, con TLS verificado y puerto 4000. El desarrollo local conserva MySQL. La guía de configuración, migración y límites de los planes gratuitos está en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). Las cuentas de los servicios ya están creadas; la publicación HTTPS y las comprobaciones del servidor siguen pendientes.
+La aplicación está publicada en **[baches-granjas.onrender.com](https://baches-granjas.onrender.com/)**. Render ejecuta la aplicación, TiDB Cloud Starter conserva la base en modo compatible con MySQL y Cloudinary almacena las fotografías privadas. TiDB es un motor distinto de MySQL; utiliza el mismo controlador `mysql2`, con TLS verificado y puerto 4000. El desarrollo local conserva su base MySQL independiente. La guía de configuración, migración y límites de los planes gratuitos está en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
 ## Pendientes técnicos
 
 Estado de la publicación:
 
-- Python y el análisis automático están verificados en local; el contenedor de despliegue incluye su propio intérprete Linux.
+- Python y el análisis automático están verificados en local y en el servidor publicado; el contenedor incluye su propio intérprete Linux.
 - Las notificaciones serán internas dentro del sistema. No se configura ni se verifica envío por correo en esta etapa; SMTP permanece sin configurar.
 - Recuperación de contraseña y programación de respaldos diarios quedan pospuestas.
 - El almacenamiento privado de Cloudinary está activo y probado. Las fotografías existentes se copiaron y verificaron en la nube, conservando las copias locales.
-- La instancia TiDB Cloud Starter está creada, su conexión TLS está verificada y los datos actuales están migrados. Las 23 pruebas del flujo pasaron en una base TiDB desechable separada. La publicación HTTPS en Render y sus comprobaciones siguen pendientes. La aplicación no se integra con SUAC ni con sistemas oficiales.
+- TiDB Cloud Starter conserva las cuentas y los datos migrados con TLS verificado. Las 23 pruebas del flujo pasaron en una base TiDB desechable separada. En la publicación HTTPS se verificaron el panel y el mapa públicos, DBSCAN, la sesión y la privacidad de fotografías. La aplicación no se integra con SUAC ni con sistemas oficiales.
 
 El mapa de calor combina cantidad de reportes cercanos y antigüedad; DBSCAN identifica grupos por proximidad. El criterio de intensidad se documenta en [CALOR.md](docs/CALOR.md). Ninguno determina por sí mismo la gravedad de una incidencia.
 
