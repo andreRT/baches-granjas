@@ -10,6 +10,7 @@ process.env.MOTOR_BASE_DATOS = process.env.MOTOR_BASE_DATOS_PRUEBAS || "sqlite";
 process.env.RUTA_SQLITE = rutas.join(directorioTemporal, "test.sqlite");
 process.env.CARPETA_FOTOGRAFIAS = rutas.join(directorioTemporal, "uploads");
 process.env.NODE_ENV = "test";
+process.env.ALMACENAMIENTO_FOTOGRAFIAS = 'local';
 const {
   abrirBaseDatos: abrirBaseDatos
 } = await import("../server/db.js");

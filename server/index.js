@@ -11,6 +11,7 @@ aplicacion.locals.concentraciones.iniciar();
 const servidor = aplicacion.listen(configuracion.puerto, configuracion.servidor, () => {
   console.log(`API y aplicación: http://${configuracion.servidor}:${configuracion.puerto}`);
   console.log(`Base de datos: ${configuracion.motor}`);
+  console.log(`Fotografías: ${process.env.ALMACENAMIENTO_FOTOGRAFIAS || 'local'}`);
 });
 servidor.on('error', async error => {
   console.error(error.message);

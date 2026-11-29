@@ -9,6 +9,7 @@ const carpeta = await crearCarpeta(rutas.join(sistema.tmpdir(), 'granjas-zonas-'
 process.env.MOTOR_BASE_DATOS = 'sqlite';
 process.env.RUTA_SQLITE = rutas.join(carpeta, 'pruebas.sqlite');
 process.env.NODE_ENV = 'test';
+process.env.ALMACENAMIENTO_FOTOGRAFIAS = 'local';
 const {crearAnalizador} = await import('../server/agrupamiento.js');
 const {abrirBaseDatos} = await import('../server/db.js');
 const {crearAplicacion} = await import('../server/app.js');

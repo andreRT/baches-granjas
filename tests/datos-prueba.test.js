@@ -11,6 +11,7 @@ process.env.MOTOR_BASE_DATOS = 'sqlite';
 process.env.RUTA_SQLITE = rutas.join(carpetaTemporal, 'pruebas.sqlite');
 process.env.CARPETA_FOTOGRAFIAS = rutas.join(carpetaTemporal, 'fotografias');
 process.env.NODE_ENV = 'test';
+process.env.ALMACENAMIENTO_FOTOGRAFIAS = 'local';
 const {abrirBaseDatos} = await import('../server/db.js');
 const {integrarDatosPrueba, eliminarDatosPrueba, regenerarDatosPrueba, actualizarEjemplosPrueba} = await import('../scripts/datos-prueba-cluster.js');
 const {CIUDADANOS_PRUEBA, obtenerFotografiaPrueba} = await import('../scripts/perfiles-prueba.js');

@@ -129,7 +129,7 @@ Estado de la publicación:
 - Python y el análisis automático están verificados en local; el contenedor de despliegue incluye su propio intérprete Linux.
 - Las notificaciones serán internas dentro del sistema. No se configura ni se verifica envío por correo en esta etapa; SMTP permanece sin configurar.
 - Recuperación de contraseña y programación de respaldos diarios quedan pospuestas.
-- El almacenamiento privado de Cloudinary está implementado y probado. Falta completar la cuenta permanente y migrar las imágenes existentes; las copias locales se conservan.
+- El almacenamiento privado de Cloudinary está implementado y probado. Se activa mediante las credenciales privadas del entorno; la migración conserva las copias locales y verifica cada imagen.
 - La configuración para Render y MySQL externo está preparada. La publicación HTTPS y las pruebas sobre el servidor requieren completar las cuentas y sus credenciales. La aplicación no se integra con SUAC ni con sistemas oficiales.
 
 El mapa de calor combina cantidad de reportes cercanos y antigüedad; DBSCAN identifica grupos por proximidad. El criterio de intensidad se documenta en [CALOR.md](docs/CALOR.md). Ninguno determina por sí mismo la gravedad de una incidencia.
