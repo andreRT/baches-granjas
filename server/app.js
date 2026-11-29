@@ -35,7 +35,7 @@ function crearAplicacion(baseDatos, {concentraciones = crearServicioConcentracio
   aplicacion.use((solicitud, respuesta, siguiente) => {
     respuesta.set({
       'X-Content-Type-Options': "nosniff",
-      'Referrer-Policy': "same-origin",
+      'Referrer-Policy': "strict-origin-when-cross-origin",
       'X-Frame-Options': "DENY"
     });
     if (solicitud.path.startsWith("/api")) respuesta.set("Cache-Control", "no-store");
