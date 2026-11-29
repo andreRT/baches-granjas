@@ -1,12 +1,10 @@
-# Reportes viales de Granjas México
+# Sistema para reporte de baches y socavones en la colonia Granjas México
 
-Aplicación para reportar baches y socavones y gestionar su atención entre ciudadanía, alcaldía e ingeniería civil. Utiliza React, Node.js, Python y una base MySQL.
+Aplicación para la gestión de reportes de baches y socavones en la colonia Granjas México de la alcaldía Iztacalco.
 
-## Aplicación publicada
+## Link de la aplicación web
 
 **[baches-granjas.onrender.com](https://baches-granjas.onrender.com/)**
-
-Render ejecuta la aplicación, TiDB Cloud Starter almacena los datos y Cloudinary guarda las fotografías privadas.
 
 
 ## Instalación y arranque local
