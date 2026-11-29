@@ -1,4 +1,4 @@
-// Hago las consultas que la interfaz necesita del servidor.
+// Hacelas consultas que la interfaz necesita del servidor.
 
 async function consultarApi(rutas, opciones = {}) {
   const respuestaHttp = await fetch(`/api${rutas}`, {

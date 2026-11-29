@@ -1,4 +1,4 @@
-// Atiendo las solicitudes del sistema y reviso qué puede hacer cada usuario.
+// Atiende las solicitudes del sistema y reviso qué puede hacer cada usuario.
 
 import servidorExpress from 'express';
 import gestorCargas from 'multer';

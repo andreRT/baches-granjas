@@ -1,4 +1,4 @@
-// Calculo el calor del mapa según la cantidad y la antigüedad de los reportes.
+// Calcula el calor del mapa según la cantidad y la antigüedad de los reportes.
 
 import {ESTADOS, puntoDentroZona} from './domain.js';
 

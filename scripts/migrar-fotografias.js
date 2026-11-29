@@ -1,4 +1,4 @@
-// Paso las fotos guardadas en la computadora a Cloudinary.
+
 
 import {abrirBaseDatos} from '../server/db.js';
 import {leerFotografia,guardarFotografiaRestaurada} from '../server/photos.js';

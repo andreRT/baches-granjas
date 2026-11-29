@@ -1,4 +1,4 @@
-// Muestro los avisos de las zonas donde se juntan varios reportes.
+// Muestra los avisos de las zonas donde se juntan varios reportes.
 
 import {Bell as Campana, LoaderCircle as IndicadorCarga} from 'lucide-react';
 import './Concentraciones.css';

@@ -1,4 +1,4 @@
-// Conecto el sistema con la base de datos y dejo listas sus tablas.
+// Conecta el sistema con la base de datos y dejo listas sus tablas.
 
 import { DatabaseSync as BaseSqliteSincrona } from 'node:sqlite';
 import { mkdir as crearDirectorio, readFile as leerArchivo } from 'node:fs/promises';

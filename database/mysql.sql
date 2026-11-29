@@ -1,6 +1,4 @@
--- Creo las tablas donde se guardan las cuentas, los reportes y su seguimiento.
 
--- Ejecutar sobre una base vacía MySQL 8.4. No contiene DROP ni datos personales.
 CREATE TABLE IF NOT EXISTS usuarios (
   id VARCHAR(36) PRIMARY KEY, nombre VARCHAR(100) NOT NULL,
   correo VARCHAR(254) NOT NULL UNIQUE, resumen_contrasena VARCHAR(256) NOT NULL,

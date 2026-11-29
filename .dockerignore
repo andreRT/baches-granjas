@@ -1,4 +1,4 @@
-# Dejo fuera los archivos locales al preparar la aplicación para el servidor.
+# Deja fuera los archivos locales al preparar la aplicación para el servidor.
 
 .git
 .env

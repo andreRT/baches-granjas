@@ -1,4 +1,4 @@
-// Busco la instalación de Python que va a usar el análisis de reportes.
+// Busca la instalación de Python que va a usar el análisis de reportes.
 
 import {existsSync as existeRuta} from 'node:fs';
 import rutas from 'node:path';

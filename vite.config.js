@@ -1,4 +1,4 @@
-// Configuro React y su conexión con el servidor cuando trabajo en local.
+// Configura React y su conexión con el servidor
 
 import { defineConfig as definirConfiguracion } from 'vite';
 import complementoReact from '@vitejs/plugin-react';

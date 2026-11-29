@@ -1,4 +1,4 @@
-// Reúno las revisiones de datos y contraseñas que necesita el sistema.
+// Reune las revisiones de datos y contraseñas que necesita el sistema.
 
 import { randomBytes as generarBytesAleatorios, scrypt as derivarClaveOriginal, timingSafeEqual as compararSinFiltrarTiempo, createHash as crearResumen } from 'node:crypto';
 import { promisify as convertirAPromesa } from 'node:util';

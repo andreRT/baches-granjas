@@ -1,4 +1,4 @@
--- Preparo las tablas si uso SQLite como base local.
+
 
 PRAGMA foreign_keys = ON;
 PRAGMA journal_mode = WAL;

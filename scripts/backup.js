@@ -1,4 +1,4 @@
-// Creo un respaldo de los datos y las fotos del sistema.
+// Crea un respaldo de los datos y las fotos del sistema.
 
 import { abrirBaseDatos } from '../server/db.js';
 import { crearRespaldo } from '../server/backups.js';

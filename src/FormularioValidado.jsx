@@ -1,4 +1,4 @@
-// Muestro en español los avisos de los campos que faltan o tienen errores.
+// Muestra en español los avisos de los campos que faltan o tienen errores.
 
 import {obtenerMensajeValidacion} from './validacion.js';
 

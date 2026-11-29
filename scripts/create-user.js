@@ -1,4 +1,4 @@
-// Registro las cuentas de alcaldía o ingeniería directamente en la base.
+// Registra las cuentas de alcaldía o ingeniería directamente en la base.
 
 import { randomUUID as generarIdentificador } from 'node:crypto';
 import { abrirBaseDatos } from '../server/db.js';

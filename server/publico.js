@@ -1,4 +1,4 @@
-// Preparo la información que se puede consultar sin iniciar sesión.
+// Prepara la información que se puede consultar sin iniciar sesión.
 
 import {ESTADOS} from '../shared/domain.js';
 

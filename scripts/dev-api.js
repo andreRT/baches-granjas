@@ -1,4 +1,4 @@
-// Reinicio el servidor cuando cambio su código.
+// Reinicia el servidor cuando cambio su código.
 
 import { spawn as crearProceso } from 'node:child_process';
 import { RAIZ } from '../server/config.js';

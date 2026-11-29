@@ -1,4 +1,4 @@
-// Recupero los datos y las fotos de un respaldo en una base vacía.
+
 
 import { abrirBaseDatos } from '../server/db.js';
 import { restaurarRespaldo } from '../server/backups.js';

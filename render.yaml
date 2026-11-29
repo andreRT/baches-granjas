@@ -1,4 +1,4 @@
-# Configuro la aplicación y sus conexiones para publicarla en Render.
+# Configura la aplicación y sus conexiones para publicarla en Render.
 
 services:
   - type: web

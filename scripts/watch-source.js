@@ -1,12 +1,8 @@
-// Reviso si cambió el código para avisar cuándo hay que reiniciar el servidor.
 
 import { createHash as crearResumen } from 'node:crypto';
 import { readdir as leerDirectorio, readFile as leerArchivo } from 'node:fs/promises';
 import rutas from 'node:path';
 
-// Se compara el contenido del código en lugar de las notificaciones de directorio. En Windows,
-// la sincronización puede producir notificaciones de archivos ajenos al código.
-// El monitor no lee archivos de la base de datos ni de node_modules.
 async function calcularHuellaCodigo(raiz) {
   const resumen = crearResumen("sha256");
   async function recorrerDirectorio(directorio) {

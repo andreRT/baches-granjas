@@ -1,4 +1,4 @@
-// Muestro los reportes en el mapa y marco sus zonas de calor.
+// Muestra los reportes en el mapa y marca sus zonas de calor.
 
 import { useEffect as usarEfecto, useRef as usarReferencia, useState as usarEstado } from 'react';
 import mapasLeaflet from 'leaflet';

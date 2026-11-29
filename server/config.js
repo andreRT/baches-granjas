@@ -1,4 +1,4 @@
-// Reúno la configuración del servidor, la base de datos y las fotos.
+// Reune la configuración del servidor, la base de datos y las fotos.
 
 import rutas from 'node:path';
 import { fileURLToPath as convertirUrlARuta } from 'node:url';

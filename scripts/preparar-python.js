@@ -1,4 +1,4 @@
-// Preparo una copia de Python para usar el análisis en Windows.
+
 
 import {existsSync as existeRuta} from 'node:fs';
 import {mkdir as crearCarpeta, readFile as leerArchivo, writeFile as escribirArchivo} from 'node:fs/promises';
@@ -7,7 +7,7 @@ import {execFileSync as ejecutarPrograma} from 'node:child_process';
 import rutas from 'node:path';
 import {RAIZ} from '../server/config.js';
 
-// Distribucion oficial integrada en el proyecto, independiente de Codex y de PATH.
+
 const versionPython = '3.14.10';
 const resumenEsperado = '90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159';
 const origenDescarga = `https://www.python.org/ftp/python/${versionPython}/python-${versionPython}-embed-amd64.zip`;

@@ -1,4 +1,4 @@
-// Reviso las fotos de los reportes y las preparo para guardarlas.
+// Revisa las fotos de los reportes y las prepara para guardarlas.
 
 import procesadorImagenes from './imagenes.js';
 import { randomUUID as generarIdentificador } from 'node:crypto';

@@ -1,4 +1,4 @@
-// Creo los avisos de los reportes y manejo su envío cuando está configurado.
+// Crea los avisos de los reportes y manejo su envío cuando está configurado.
 
 import { randomUUID as generarIdentificador } from 'node:crypto';
 import correoElectronico from 'nodemailer';

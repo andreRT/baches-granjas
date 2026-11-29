@@ -1,4 +1,4 @@
-// Guardo y recupero las fotos en la computadora o en Cloudinary.
+// Guarda y recupera las fotos en la computadora o en Cloudinary.
 
 import {mkdir as crearDirectorio, readFile as leerArchivo, writeFile as escribirArchivo, unlink as eliminarArchivo} from 'node:fs/promises';
 import rutas from 'node:path';

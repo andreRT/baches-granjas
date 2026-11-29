@@ -1,4 +1,4 @@
-// Detecto las zonas con varios reportes y preparo los avisos para la alcaldía.
+// Detecta las zonas con varios reportes y preparo los avisos para la alcaldía.
 
 import {randomUUID as generarIdentificador} from 'node:crypto';
 import {calcularHuella, crearAnalizador} from './agrupamiento.js';

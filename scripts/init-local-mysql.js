@@ -1,7 +1,4 @@
-// Preparo una base MySQL local para trabajar con el proyecto.
 
-// Prepara una instancia nueva y aislada. Nunca usa el servicio ni los datos
-// de otra instalación. No sobrescribe .env o un directorio ya inicializado.
 import { mkdir as crearDirectorio, writeFile as escribirArchivo, access as comprobarAcceso } from 'node:fs/promises';
 import { spawn as crearProceso } from 'node:child_process';
 import { randomBytes as generarBytesAleatorios } from 'node:crypto';

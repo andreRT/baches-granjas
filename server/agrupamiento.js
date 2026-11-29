@@ -1,4 +1,4 @@
-// Mando las ubicaciones a Python para encontrar reportes cercanos.
+// Manda las ubicaciones a Python para encontrar reportes cercanos.
 
 import {spawn as crearProceso} from 'node:child_process';
 import {createHash as crearResumen} from 'node:crypto';
