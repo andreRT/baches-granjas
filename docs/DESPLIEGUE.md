@@ -1,16 +1,16 @@
 # Publicación con almacenamiento de imágenes en la nube
 
-Configuración preparada el 29 de noviembre de 2026. La aplicación conserva React, Node, MySQL y el motor de DBSCAN de Python. React y la API se sirven desde la misma dirección HTTPS para mantener el inicio de sesión mediante cookies.
+Configuración preparada el 29 de noviembre de 2026 para React, Node y el motor de DBSCAN de Python. El proveedor seleccionado para la base en la nube es TiDB Cloud Starter, en modo compatible con MySQL; TiDB es un motor distinto y utiliza el controlador `mysql2` que ya usa el proyecto. El desarrollo local conserva MySQL. React y la API se sirven desde la misma dirección HTTPS para mantener el inicio de sesión mediante cookies. La conexión TLS y la migración de datos están verificadas; las 23 pruebas del flujo pasaron sobre una base TiDB temporal independiente. La publicación en Render queda pendiente de las comprobaciones indicadas en esta guía.
 
 ## Servicios
 
 | Componente | Servicio | Plan y límites relevantes |
 | --- | --- | --- |
 | Aplicación | Render, Web Service con Docker | Free: se suspende después de 15 minutos sin visitas y el primer acceso puede tardar aproximadamente un minuto. El análisis en segundo plano se pausa durante esa suspensión. |
-| Base de datos | Clever Cloud, complemento MySQL | DEV gratuito para pruebas; capacidad y conexiones reducidas, sin respaldo administrado ni garantía de disponibilidad. Confirmar que se selecciona DEV antes de crear el complemento. |
+| Base de datos | TiDB Cloud Starter, modo compatible con MySQL | Cuota gratuita por instancia elegible: 5 GiB de almacenamiento por filas, 5 GiB por columnas y 50 millones de RU mensuales. Mantener el gasto máximo en 0; al agotar la cuota se restringe el servicio. |
 | Fotografías | Cloudinary Image & Video API | Free: 25 créditos mensuales compartidos entre almacenamiento, transformaciones y transferencia. Las fotos se suben como `authenticated`. |
 
-Fuentes: [Render Free](https://render.com/docs/free), [MySQL de Clever Cloud](https://www.clever.cloud/developers/doc/deploy/databases/mysql/), [planes de Cloudinary](https://cloudinary.com/pricing). Aiven retiró su plan gratuito de MySQL; no se utiliza como opción gratuita. Como alternativa, [TiDB Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/) ofrece una cuota gratuita compatible con el protocolo MySQL; TiDB es un motor distinto y requiere verificar el flujo antes de cambiarlo.
+Fuentes: [Render Free](https://render.com/docs/free), [plan y cuota gratuita de TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/), [conexión de TiDB con mysql2](https://docs.pingcap.com/developer/dev-guide-sample-application-nodejs-mysql2/), [planes de Cloudinary](https://cloudinary.com/pricing).
 
 ## 1. Cloudinary
 
@@ -28,11 +28,25 @@ node --env-file=.env --env-file=.env.cloudinary scripts/migrar-fotografias.js
 
 El comando comprueba cada copia antes de cambiar su referencia en la base. Conserva los archivos locales y puede repetirse si se interrumpe. Solo debe ejecutarse una vez reclamada la cuenta. Para que las siguientes fotos también se guarden en la nube, cargar las mismas credenciales en el entorno de la aplicación y activar `ALMACENAMIENTO_FOTOGRAFIAS=cloudinary`.
 
-## 2. MySQL externo y datos iniciales
+## 2. TiDB Cloud Starter y datos iniciales
 
-Crear un complemento MySQL DEV vacío. Guardar su servidor, puerto, base, usuario y contraseña en un archivo local `.env.despliegue` ignorado por Git. Utilizar TLS con verificación del certificado: `MYSQL_SSL=true`; si el proveedor requiere una CA propia, proporcionar su PEM en `MYSQL_SSL_CA`. No utilizar `rejectUnauthorized=false`. Si el plan elegido no permite una conexión verificada, revisar otro proveedor antes de publicar.
+Seleccionar una instancia Starter en modo compatible con MySQL y fijar su gasto máximo en 0 para permanecer dentro de la cuota gratuita. Crear una base vacía en esa instancia. En **Connect**, obtener el servidor, puerto, usuario completo con su prefijo y contraseña; guardarlos en un archivo local `.env.despliegue` ignorado por Git. La aplicación mantiene sus nombres actuales de variables:
 
-Usar `MYSQL_LIMITE_CONEXIONES=2` para dejar margen dentro del límite de conexiones de un plan pequeño. No copiar `MYSQL_LOCAL=true` ni las rutas de Python de Windows al servidor.
+```dotenv
+MOTOR_BASE_DATOS=mysql
+MYSQL_LOCAL=false
+MYSQL_SERVIDOR=servidor-entregado-por-tidb
+MYSQL_PUERTO=4000
+MYSQL_BASE_DATOS=nombre-de-la-base-creada
+MYSQL_USUARIO=usuario-completo-con-prefijo
+MYSQL_CONTRASENA=contrasena-de-la-instancia
+MYSQL_SSL=true
+MYSQL_LIMITE_CONEXIONES=2
+```
+
+El puerto habitual de TiDB Cloud Starter es 4000; utilizar siempre el que entregue **Connect**. La conexión pública requiere TLS. El cliente MySQL de Node verifica tanto la cadena del certificado como el nombre del servidor mediante `rejectUnauthorized=true` y `verifyIdentity=true`. Para Starter, Node utiliza sus autoridades de confianza incorporadas; retirar cualquier `MYSQL_SSL_CA` de un proveedor anterior. La opción `MYSQL_SSL_CA` queda disponible para otros proveedores que entreguen una CA propia en PEM. No desactivar la verificación del certificado.
+
+Usar `MYSQL_LIMITE_CONEXIONES=2` mantiene un grupo pequeño de conexiones. Las rutas de Python de Windows se usan únicamente en desarrollo local.
 
 Para conservar las cuentas, los reportes, el historial y las fotos actuales, crear un respaldo local y restaurarlo sobre la base remota vacía. En `.env.despliegue` deben estar las credenciales remotas y las de Cloudinary, con `ALMACENAMIENTO_FOTOGRAFIAS=cloudinary`:
 
@@ -49,7 +63,7 @@ Para empezar con una base vacía en lugar de trasladar los datos, configurar las
 
 Conectar la cuenta de Render al repositorio `andreRT/baches-granjas`. Crear un Blueprint con `render.yaml` o un Web Service con runtime Docker, plan Free y ruta de salud `/api/salud`. El archivo `Dockerfile` compila React e incluye Node 24, Python 3 y los certificados TLS. No se usa el entorno de Python de Windows.
 
-Completar en Render las variables MySQL y Cloudinary indicadas en `render.yaml`, usando el puerto entregado por el proveedor. `PORT` y `RENDER_EXTERNAL_URL` los proporciona Render. `CONFIAR_PROXY=1` permite identificar al cliente detrás del proxy. Si se agrega un dominio propio, configurar `ORIGEN_APLICACION` con su origen HTTPS exacto.
+Completar en Render las variables MySQL y Cloudinary indicadas en `render.yaml`. Para TiDB Starter, establecer `MYSQL_PUERTO=4000` o el puerto que indique **Connect**, reemplazando el valor 3306 si aparece en el formulario o en la plantilla. `PORT` y `RENDER_EXTERNAL_URL` los proporciona Render. `CONFIAR_PROXY=1` permite identificar al cliente detrás del proxy. Si se agrega un dominio propio, configurar `ORIGEN_APLICACION` con su origen HTTPS exacto.
 
 El despliegue no incluye `.env`, las bases locales, las fotografías del disco ni los respaldos. No se inicia SMTP: las notificaciones siguen dentro del sistema. El contenedor se ejecuta como usuario sin privilegios. La configuración rechaza el almacenamiento local en Render para impedir perder fotos al reiniciar.
 
@@ -62,7 +76,7 @@ El despliegue no incluye `.env`, las bases locales, las fotografías del disco n
 - El mapa y los avisos se actualizan al registrar o atender incidencias.
 - Después de un reinicio del servicio siguen disponibles la base y las fotos.
 
-La preparación del contenedor requiere validar su compilación en Linux o en Render. Las pruebas locales no sustituyen la comprobación con las credenciales reales de MySQL y el dominio publicado.
+La preparación del contenedor requiere validar su compilación en Linux o en Render. Las pruebas locales no sustituyen la comprobación del esquema, la restauración y el flujo de la aplicación con las credenciales reales de TiDB y el dominio publicado. Las pruebas automatizadas que eliminan registros deben ejecutarse en una base desechable separada.
 
 ## Desarrollo en esta computadora
 

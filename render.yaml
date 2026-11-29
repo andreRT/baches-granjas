@@ -15,7 +15,7 @@ services:
       - key: MYSQL_SERVIDOR
         sync: false
       - key: MYSQL_PUERTO
-        value: "3306"
+        value: "4000"
       - key: MYSQL_BASE_DATOS
         sync: false
       - key: MYSQL_USUARIO

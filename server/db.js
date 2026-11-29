@@ -37,7 +37,7 @@ async function abrirBaseDatos() {
       password: process.env.MYSQL_CONTRASENA,
       database: process.env.MYSQL_BASE_DATOS,
       connectionLimit: Number(process.env.MYSQL_LIMITE_CONEXIONES || 5),
-      ssl:process.env.MYSQL_SSL === 'true' ? {rejectUnauthorized:true,minVersion:'TLSv1.2',
+      ssl:process.env.MYSQL_SSL === 'true' ? {rejectUnauthorized:true,verifyIdentity:true,minVersion:'TLSv1.2',
         ...(process.env.MYSQL_SSL_CA ? {ca:process.env.MYSQL_SSL_CA.replace(/\\n/g,'\n')} : {})} : undefined,
       charset: 'utf8mb4'
     });
