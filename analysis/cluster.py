@@ -1,3 +1,5 @@
+# Agrupo los reportes cercanos para encontrar zonas con varios baches.
+
 """DBSCAN geográfico. Solo recibe coordenadas e identificadores, sin contactos."""
 import json as formato_json
 import math as matematicas

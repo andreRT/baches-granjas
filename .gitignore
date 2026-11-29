@@ -1,3 +1,5 @@
+# Evito subir claves, datos locales y archivos generados al repositorio.
+
 node_modules/
 .vscode/
 .npm-cache/

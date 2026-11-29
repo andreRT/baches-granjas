@@ -1,3 +1,5 @@
+// Arranco la aplicación y, cuando hace falta, la base local.
+
 import { spawn as crearProceso } from 'node:child_process';
 import { configuracion, RAIZ } from '../server/config.js';
 import { iniciarMysqlLocal, detenerMysqlLocal, esperarMysql } from './local-mysql.js';

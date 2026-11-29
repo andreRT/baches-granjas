@@ -1,3 +1,5 @@
+// Muestro en español los avisos de los campos que faltan o tienen errores.
+
 import {obtenerMensajeValidacion} from './validacion.js';
 
 export default function FormularioValidado({onSubmit: alEnviar, children: hijos, ...propiedades}) {

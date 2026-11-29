@@ -1,3 +1,5 @@
+// Organizo las pantallas y las opciones que ve cada tipo de usuario.
+
 import { useCallback as usarFuncionMemorizada, useEffect as usarEfecto, useRef as usarReferencia, useState as usarEstado } from 'react';
 import { ArrowLeft as FlechaIzquierda, ArrowRight as FlechaDerecha, Bell as Campana, Check as MarcaVerificacion, CheckCheck as DobleVerificacion, CheckCircle2 as CirculoVerificado, ChevronRight as IndicadorDerecho, Clock3 as Reloj, ClipboardList as Portapapeles, FileText as DocumentoTexto, LayoutDashboard as IconoPanel, LoaderCircle as IndicadorCarga, LogOut as IconoSalir, Map as IconoMapa, MapPin as MarcadorUbicacion, Menu as IconoMenu, Plus as IconoAgregar, RefreshCw as IconoActualizar, Search as IconoBuscar, TrafficCone as ConoVial, Upload as IconoSubir, Wrench as LlaveHerramienta, X as IconoCerrar } from 'lucide-react';
 import { consultarApi, formatearFecha, formatearFechaHora } from './api.js';

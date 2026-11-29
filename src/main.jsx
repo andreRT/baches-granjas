@@ -1,3 +1,5 @@
+// Arranco la interfaz y cargo los estilos de la aplicación.
+
 import bibliotecaReact from 'react';
 import { createRoot as crearRaiz } from 'react-dom/client';
 import Aplicacion from './App.jsx';

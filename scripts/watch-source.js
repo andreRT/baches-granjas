@@ -1,3 +1,5 @@
+// Reviso si cambió el código para avisar cuándo hay que reiniciar el servidor.
+
 import { createHash as crearResumen } from 'node:crypto';
 import { readdir as leerDirectorio, readFile as leerArchivo } from 'node:fs/promises';
 import rutas from 'node:path';

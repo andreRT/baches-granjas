@@ -1,3 +1,5 @@
+# Preparo la aplicación para que se pueda ejecutar en el servidor.
+
 FROM node:24-bookworm-slim AS compilacion
 WORKDIR /aplicacion
 COPY package*.json ./

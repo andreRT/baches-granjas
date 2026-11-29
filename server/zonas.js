@@ -1,3 +1,5 @@
+// Organizo los grupos de reportes para ubicarlos mejor en el mapa.
+
 import {distanciaMetros} from '../shared/distancias.js';
 
 const RADIO_LOCAL_METROS = 150;

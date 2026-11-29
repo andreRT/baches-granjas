@@ -1,3 +1,5 @@
+// Defino los estados, los permisos y la zona que atiende el sistema.
+
 import delimitacion from './geografia/granjas-mexico.json' with { type: 'json' };
 import datosPostales from './geografia/datos-postales.json' with { type: 'json' };
 

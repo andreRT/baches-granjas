@@ -1,3 +1,5 @@
+# Configuro la aplicación y sus conexiones para publicarla en Render.
+
 services:
   - type: web
     name: baches-granjas

@@ -1,3 +1,5 @@
+// Preparo la información que se puede consultar sin iniciar sesión.
+
 import {ESTADOS} from '../shared/domain.js';
 
 // Contrato público explícito: no incluye el motor, errores internos ni información de usuarios.

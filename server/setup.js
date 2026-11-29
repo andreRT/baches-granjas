@@ -1,3 +1,5 @@
+// Dejo listas las tablas de la base que esté configurada.
+
 import { abrirBaseDatos } from './db.js';
 import { configuracion } from './config.js';
 const baseDatos = await abrirBaseDatos();

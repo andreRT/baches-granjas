@@ -1,3 +1,5 @@
+// Calculo las distancias entre las ubicaciones de los reportes.
+
 export function distanciaMetros(primero, segundo) {
   const radianes = grados => grados * Math.PI / 180;
   const diferenciaLatitud = radianes(segundo.latitud - primero.latitud);

@@ -1,3 +1,5 @@
+// Recupero los datos y las fotos de un respaldo en una base vacía.
+
 import { abrirBaseDatos } from '../server/db.js';
 import { restaurarRespaldo } from '../server/backups.js';
 if (!process.argv[2]) throw new Error("Uso: npm run restore -- ruta-al-respaldo");

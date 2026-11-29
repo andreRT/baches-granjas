@@ -90,6 +90,8 @@ Cloudinary requiere `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_A
 
 Los archivos `.env`, `.env.despliegue`, las bases locales, las fotografías y los respaldos están excluidos de Git. Las credenciales permanecen en el servidor y en los archivos privados de configuración.
 
+`.env` contiene la configuración local y `.env.despliegue` la conexión al sistema publicado. MySQL utiliza `data/local-mysql/` y `data/local-mysql-admin.json`; la instalación local de Python está en `.python/`. Las copias de recuperación se guardan en `backups/`.
+
 ## Fuentes cartográficas
 
 Mapa base © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright). Los contornos proceden del [visor cartográfico del IECM](https://scmgpc.iecm.mx/Cartografia_SCMGPC.php); su procedencia se conserva en `shared/geografia/procedencia.json`.

@@ -1,3 +1,5 @@
+// Inicio y detengo la base MySQL que uso en la computadora.
+
 import { spawn as crearProceso } from 'node:child_process';
 import { readFile as leerArchivo } from 'node:fs/promises';
 import rutas from 'node:path';

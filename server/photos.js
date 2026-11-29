@@ -1,3 +1,5 @@
+// Reviso las fotos de los reportes y las preparo para guardarlas.
+
 import procesadorImagenes from './imagenes.js';
 import { randomUUID as generarIdentificador } from 'node:crypto';
 import { configuracion } from './config.js';

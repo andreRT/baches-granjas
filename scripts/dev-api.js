@@ -1,3 +1,5 @@
+// Reinicio el servidor cuando cambio su código.
+
 import { spawn as crearProceso } from 'node:child_process';
 import { RAIZ } from '../server/config.js';
 import { vigilarCodigoFuente } from './watch-source.js';

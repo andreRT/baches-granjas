@@ -1,3 +1,5 @@
+// Atiendo las solicitudes del sistema y reviso qué puede hacer cada usuario.
+
 import servidorExpress from 'express';
 import gestorCargas from 'multer';
 import { randomBytes as generarBytesAleatorios, randomUUID as generarIdentificador } from 'node:crypto';

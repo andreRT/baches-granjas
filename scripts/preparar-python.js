@@ -1,3 +1,5 @@
+// Preparo una copia de Python para usar el análisis en Windows.
+
 import {existsSync as existeRuta} from 'node:fs';
 import {mkdir as crearCarpeta, readFile as leerArchivo, writeFile as escribirArchivo} from 'node:fs/promises';
 import {createHash as crearResumen} from 'node:crypto';

@@ -1,3 +1,5 @@
+/* Estilos generales de las pantallas, botones y formularios. */
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap');
 
 :root{font-family:'DM Sans',sans-serif;color:#283c35;background:#f6f7f3;font-synthesis:none;font-weight:400;font-size:14px;line-height:1.5;--verde:#214f40;--texto-secundario:#79847d;--borde:#e6e9e1;--superficie:#fff;--verde-oscuro:#173e35}

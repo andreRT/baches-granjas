@@ -1,3 +1,5 @@
+// Organizo el mapa y los filtros para consultar las incidencias.
+
 import {useState as usarEstado} from 'react';
 import {ESTADOS, LISTA_ESTADOS} from '../shared/domain.js';
 import MapaReportes from './MapView.jsx';

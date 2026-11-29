@@ -1,3 +1,5 @@
+// Cargo la herramienta que prepara las imágenes antes de guardarlas.
+
 let procesador;
 try {procesador = (await import('sharp')).default;}
 catch (error) {

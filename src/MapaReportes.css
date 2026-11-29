@@ -1,3 +1,5 @@
+/* Estilos del mapa, sus filtros y las manchas de calor. */
+
 .coverage-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding: 12px 23px; font-size: 10px; color: #637460; }
 .coverage-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .coverage-swatch { display: inline-block; width: 11px; height: 9px; border: 2px solid; border-radius: 2px; }

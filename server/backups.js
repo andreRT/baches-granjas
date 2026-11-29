@@ -1,3 +1,5 @@
+// Guardo copias de los datos y las fotos para poder recuperarlos después.
+
 import { mkdir as crearDirectorio, writeFile as escribirArchivo, readFile as leerArchivo, readdir as leerDirectorio, rm as eliminarRuta } from 'node:fs/promises';
 import rutas from 'node:path';
 import { configuracion, RAIZ } from './config.js';

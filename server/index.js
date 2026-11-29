@@ -1,3 +1,5 @@
+// Inicio el servidor y dejo funcionando la actualización de reportes y avisos.
+
 import { abrirBaseDatos } from './db.js';
 import { crearAplicacion } from './app.js';
 import { configuracion } from './config.js';

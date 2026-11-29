@@ -1,2 +1,4 @@
+# Librerías para usar la opción de análisis con scikit-learn.
+
 numpy>=2.0,<3
 scikit-learn>=1.6,<2

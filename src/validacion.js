@@ -1,3 +1,5 @@
+// Preparo los mensajes en español para revisar los datos de los formularios.
+
 export function obtenerMensajeValidacion(campo) {
   const etiqueta = campo.getAttribute('aria-label') || campo.labels?.[0]?.querySelector('span')?.textContent?.trim() || 'este campo';
   const tipo = campo.type;
