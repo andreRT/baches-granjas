@@ -34,11 +34,6 @@ CREATE TABLE IF NOT EXISTS notificaciones (
   id TEXT PRIMARY KEY, id_usuario TEXT NOT NULL REFERENCES usuarios(id), id_reporte TEXT NOT NULL REFERENCES reportes(id),
   mensaje TEXT NOT NULL, fecha_lectura TEXT, fecha_creacion TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS correos_pendientes (
-  id TEXT PRIMARY KEY, id_notificacion TEXT NOT NULL REFERENCES notificaciones(id),
-  destinatario TEXT NOT NULL, asunto TEXT NOT NULL, contenido TEXT NOT NULL,
-  fecha_envio TEXT, intentos INTEGER NOT NULL DEFAULT 0, ultimo_error TEXT, fecha_creacion TEXT NOT NULL
-);
 CREATE INDEX IF NOT EXISTS idx_reports_citizen ON reportes(id_ciudadano);
 CREATE INDEX IF NOT EXISTS idx_reports_engineer ON reportes(id_ingeniero);
 CREATE INDEX IF NOT EXISTS idx_reports_status ON reportes(estado);

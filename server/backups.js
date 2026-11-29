@@ -9,7 +9,7 @@ const nombreEnRespaldo = referencia => {
   const {nombre,proveedor} = interpretarFotografia(referencia);
   return `${proveedor === 'cloudinary' ? 'cloudinary-' : ''}${nombre}`;
 };
-const TABLAS_RESPALDO = ["usuarios", "reportes", "concentraciones", "estado_concentraciones", "fotografias", "historial_reportes", "notificaciones", "notificaciones_concentracion", "correos_pendientes"];
+const TABLAS_RESPALDO = ["usuarios", "reportes", "concentraciones", "estado_concentraciones", "fotografias", "historial_reportes", "notificaciones", "notificaciones_concentracion"];
 export { TABLAS_RESPALDO };
 const base = rutas.join(RAIZ, "backups");
 async function crearRespaldo(baseDatos, carpetaRespaldos = base) {
@@ -28,7 +28,7 @@ async function crearRespaldo(baseDatos, carpetaRespaldos = base) {
     return resultado;
   });
   await escribirArchivo(rutas.join(directorio, "snapshot.json"), JSON.stringify({
-    version: 3,
+    version: 4,
     fecha_creacion: new Date().toISOString(),
     base_datos: configuracion.motor,
     tablas: tablas
@@ -49,7 +49,7 @@ export { crearRespaldo };
 async function restaurarRespaldo(baseDatos, origen) {
   const directorio = rutas.resolve(origen);
   const instantanea = JSON.parse(await leerArchivo(rutas.join(directorio, "snapshot.json"), "utf8"));
-  if (![1,2,3].includes(instantanea.version) || !instantanea.tablas) throw new Error("Formato de respaldo no válido.");
+  if (![1,2,3,4].includes(instantanea.version) || !instantanea.tablas) throw new Error("Formato de respaldo no válido.");
   for (const tabla of TABLAS_RESPALDO) {
     if (instantanea.version === 1 && ['concentraciones','estado_concentraciones','notificaciones_concentracion'].includes(tabla) && !instantanea.tablas[tabla]) instantanea.tablas[tabla] = [];
     if (!Array.isArray(instantanea.tablas[tabla])) throw new Error(`Falta la tabla ${tabla}.`);

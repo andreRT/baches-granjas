@@ -48,7 +48,7 @@ export function crearServicioConcentraciones(baseDatos, {analizar = crearAnaliza
         if (existente.mensaje !== mensaje) await transaccion.ejecutar('UPDATE notificaciones SET mensaje = ? WHERE id = ?', [mensaje, existente.id_notificacion]);
         continue;
       }
-      const idNotificacion = await crearNotificacion(transaccion, destinatario.id, {id: integrantes[0].id}, mensaje, fecha, {soloInterna: true});
+      const idNotificacion = await crearNotificacion(transaccion, destinatario.id, {id: integrantes[0].id}, mensaje, fecha);
       await transaccion.ejecutar('INSERT INTO notificaciones_concentracion (id_notificacion,id_concentracion,id_usuario,umbral) VALUES (?,?,?,?)', [idNotificacion, grupo.id, destinatario.id, grupo.cantidad_ultimo_aviso]);
     }
   }

@@ -41,12 +41,6 @@ CREATE TABLE IF NOT EXISTS notificaciones (
   FOREIGN KEY(id_usuario) REFERENCES usuarios(id), FOREIGN KEY(id_reporte) REFERENCES reportes(id),
   INDEX idx_notifications_user(id_usuario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS correos_pendientes (
-  id VARCHAR(36) PRIMARY KEY, id_notificacion VARCHAR(36) NOT NULL,
-  destinatario VARCHAR(254) NOT NULL, asunto VARCHAR(200) NOT NULL, contenido TEXT NOT NULL,
-  fecha_envio VARCHAR(24), intentos INT NOT NULL DEFAULT 0, ultimo_error VARCHAR(500), fecha_creacion VARCHAR(24) NOT NULL,
-  FOREIGN KEY(id_notificacion) REFERENCES notificaciones(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS estado_concentraciones (
   id VARCHAR(20) PRIMARY KEY, huella CHAR(64) NOT NULL,
   resultado LONGTEXT NOT NULL, fecha_actualizacion VARCHAR(24)
