@@ -26,7 +26,7 @@ function transicionPermitida(usuario, reporte, siguiente) {
 
 export { transicionPermitida };
 // Unidades territoriales IECM 06-050 y 06-051. Procedencia y actualización:
-// docs/DELIMITACION.md. GeoJSON utiliza el orden [longitud, latitud].
+// shared/geografia/procedencia.json. GeoJSON utiliza el orden [longitud, latitud].
 const ZONA_COBERTURA = delimitacion;
 export { ZONA_COBERTURA };
 const CENTRO_MAPA = [
